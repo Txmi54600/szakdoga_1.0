@@ -15,16 +15,17 @@ from PyQt5.QtWidgets import  QMessageBox
 import statistics_1
 
 class AudioHandler:
-    def __init__(self, main_window, file_name="recording.wav"):
+    def __init__(self, main_window, file_name="recording.wav", sound_folder = os.getcwd()):
         self.main_window = main_window
-
-        self.sound_directory = self.main_window.select_folder()
-        #utils = Utils()
-        #Utils.create_sound_directory(self.sound_directory)
-        self.filename = os.path.join(self.sound_directory, file_name)
+        self.filename = file_name
 
 
-        audio_files = [f for f in os.listdir(self.sound_directory) if f.lower().endswith(('.mp3', '.wav'))]
+        self.soundfolder = sound_folder
+        utils = Utils()
+        Utils.create_directory(self.soundfolder)
+
+
+        audio_files = [f for f in os.listdir(self.soundfolder) if f.lower().endswith(('.mp3', '.wav'))]
 
         # Ha vannak ilyen fájlok
         if audio_files:
@@ -138,17 +139,15 @@ class AudioHandler:
         """Elmenti a felvett hang anyagot"""
         filename = self.main_window.filename_text.text()
 
-
-
         if not filename:
             # Alapértelmezett
             filename = self.filename
         else:
             filename += ".wav"
+            filename = os.path.join(self.soundfolder, filename)
 
-        filename = os.path.join(self.sound_directory, filename)
         
-        with wave.open(filename, "wb") as wf:
+        with wave.open(self.filename, "wb") as wf:
             wf.setnchannels(1)
             wf.setsampwidth(2)
             wf.setframerate(self.fs)
@@ -172,13 +171,15 @@ class AudioHandler:
     def play_audio(self):
         """Lejátssza a rögzített hangot (külön szálon)"""
         filename = self.filename
+        print(filename)
+        print("filepath: " + self.filename)
 
-        filename = os.path.join(self.sound_directory, filename)
 
-        if os.path.exists(filename):
+        if os.path.exists(self.filename):
             wav_buffer, sr = self.convert_mp3_to_wav(filename)
             try:
                 filename = wav_buffer if wav_buffer else filename
+
                 with wave.open(filename, "rb") as wf:
                     audio_interface = self.p
                     self.stream = audio_interface.open(format=audio_interface.get_format_from_width(wf.getsampwidth()),
@@ -195,9 +196,9 @@ class AudioHandler:
 
                     self.stop_audio()  # Leállítási művelet szálon kívül
             except Exception as e:
-                QMessageBox.warning(self, "Hiba", f"Hiba történt a lejátszás során: {str(e)}")
+                QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a lejátszás során: {str(e)}")
         else:
-            QMessageBox.warning(self, "Hiba", "Nincs elérhető hangfájl!")
+            QMessageBox.warning(self.main_window, "Hiba", "Nincs elérhető hangfájl!")
 
 
     def stop_audio(self):
@@ -215,13 +216,11 @@ class AudioHandler:
     def delete_recording(self):
         filename = self.filename
 
-        filename = os.path.join(self.sound_directory, filename)
-
         if self.playing:
             QMessageBox.warning(self.main_window, "Hiba", "A fájl nem törölhető, amíg a lejátszás folyamatban van.")
             return
         
-        if os.path.exists(filename):
+        if os.path.exists(self.filename):
             os.remove(filename)
             QMessageBox.information(self.main_window, "Törölve", "A felvétel törölve.")
         else:
@@ -231,22 +230,20 @@ class AudioHandler:
     def process_audio(self):
         """Megadja hány másodperc a kiválasztott felvétel"""
         filename = self.filename
-
-        filename = os.path.join(self.sound_directory, filename)
-
+        print(filename)
+        
+        print("filepath: " + self.filename)
         wav_buffer = None
     
         try:
-            if os.path.exists(filename):
-                
+            if os.path.exists(self.filename):
                 if filename.endswith('.mp3'):                   
                     wav_buffer, sr = self.convert_mp3_to_wav(filename)
                     print(wav_buffer)
+                    filename = wav_buffer
 
-                filename = wav_buffer if wav_buffer else filename
 
-
-                with wave.open(filename, "rb") as wf:
+                with wave.open(self.filename, "rb") as wf:
                     frames = wf.getnframes()
                     rate = wf.getframerate()
                     duration = frames / float(rate)  # Hangfájl hossza másodpercben

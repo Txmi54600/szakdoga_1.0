@@ -10,7 +10,7 @@ class Utils:
         else:
             password_input.setEchoMode(QLineEdit.Password)
 
-    """def create_sound_directory(directory="sound"):
+    def create_directory(directory="sound"):
         # Ellenőrizzük, hogy létezik-e a sound mappa, ha nem, létrehozzuk
         if not os.path.exists(directory):
-            os.makedirs(directory)"""
+            os.makedirs(directory)

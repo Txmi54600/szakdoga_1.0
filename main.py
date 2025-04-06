@@ -20,6 +20,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.stacked_widget = stacked_widget
         self.session = session
+        self.default_folder = os.path.join(os.getcwd(), "sounds")
+
         self.login_window = LoginWindow(self, session)
 
         create_table()
@@ -45,35 +47,52 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.update_login_button()
 
         #file listák
-        self.update_file_list()
+        self.update_file_list(self.default_folder)
         self.file_selector.currentTextChanged.connect(self.file_selected)
         self.refresh_btn.clicked.connect(self.update_file_list)
 
         self.select_folder_btn.clicked.connect(self.select_folder)
 
     def select_folder(self):
-        """Mappa kiválasztása"""
+        #Mappa kiválasztása
         folder = QFileDialog.getExistingDirectory(self, "Mappa kiválasztása")
         
         if folder:
             QMessageBox.information(self, "Kiválasztott mappa", f"Kiválasztott mappa: {folder}")
-            return folder
+            self.process_folder(folder)
         else:
             QMessageBox.warning(self, "Hiba", "Nincs mappa kiválasztva. 'Sounds' alapértelmezett mappa kiválaszva.")
-            return 'sounds' # Alapértelmezett mappa, ha nincs kiválasztva mappa
-        
+            self.process_folder(self.default_folder)# Alapértelmezett mappa, ha nincs kiválasztva mappa
     
-    def update_file_list(self):
+    def process_folder(self, folder_path):
+        """A kiválasztott mappát feldolgozó metódus"""
+        print(f"A kiválasztott mappa elérési útvonal: {folder_path}")
+        self.folder_lbl.setText(folder_path)
+        self.audio_handler.soundfolder = folder_path
+        self.update_file_list(folder_path)
+
+
+    
+    def update_file_list(self, folder_path):
         """Frissíti a ComboBox tartalmát az aktuális mappa hangfájljaival"""
-        folder_path = self.select_folder() # Kiválasztott mappa
-        audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav' , '.mp3'))]
-        
-        self.file_selector.clear()
-        self.file_selector.addItems(audio_files)
+
+        if folder_path:
+            self.play_btn.setEnabled(True)
+            self.file_selector.clear()
+            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+            self.file_selector.addItems(audio_files)
+            if audio_files:
+                # Ha találunk fájlokat, hozzáadjuk őket egyesével
+                self.file_selector.addItems(audio_files)
+            else:
+                # Ha nincs fájl, egy üzenetet adunk hozzá
+                self.file_selector.addItem("Nincs hangfájl a mappában")
+                self.play_btn.setEnabled(False)
+
 
     def file_selected(self, file_name):
-        """Kezeli a kiválasztott filet"""
-        folder_path = self.selected_folder
+        #Kezeli a kiválasztott filet
+        folder_path = self.audio_handler.soundfolder
         if file_name:
             file_path = os.path.join(folder_path, file_name)
             self.audio_handler.filename = file_path

@@ -14,7 +14,8 @@
    <string>MainWindow</string>
   </property>
   <property name="styleSheet">
-   <string notr="true"/>
+   <string notr="true">
+background-color: rgb(218, 218, 218);</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <widget class="QTabWidget" name="tabWidget">
@@ -128,44 +129,69 @@ color: rgb(255, 255, 255);</string>
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="">
+     <widget class="QSplitter" name="splitter">
       <property name="geometry">
        <rect>
-        <x>320</x>
-        <y>10</y>
-        <width>661</width>
-        <height>51</height>
+        <x>340</x>
+        <y>0</y>
+        <width>631</width>
+        <height>61</height>
        </rect>
       </property>
-      <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <widget class="QComboBox" name="file_selector">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="refresh_btn">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-         <property name="text">
-          <string>Frissítés</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="select_folder_btn">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-         <property name="text">
-          <string>Válassz mappát</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <widget class="QLabel" name="folder_lbl">
+       <property name="styleSheet">
+        <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
+       </property>
+       <property name="text">
+        <string>Alapértelmezett mappa</string>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="select_folder_btn">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font: 12pt &quot;Century Gothic&quot;;</string>
+       </property>
+       <property name="text">
+        <string>Válassz mappát</string>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QSplitter" name="splitter_2">
+      <property name="geometry">
+       <rect>
+        <x>340</x>
+        <y>80</y>
+        <width>631</width>
+        <height>41</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <widget class="QComboBox" name="file_selector">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font: 14pt &quot;Century Gothic&quot;;</string>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="refresh_btn">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font: 12pt &quot;Century Gothic&quot;;</string>
+       </property>
+       <property name="text">
+        <string>Frissítés</string>
+       </property>
+      </widget>
      </widget>
     </widget>
     <widget class="QWidget" name="tab_2">
