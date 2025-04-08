@@ -1,7 +1,9 @@
 import sys
 import os
 
-from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog, QPushButton
+from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog
+from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
+from PyQt5.QtCore import QUrl
 
 from szakdoga2 import Ui_MainWindow
 from login import LoginWindow
@@ -30,14 +32,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statistics = My_Statistics(self)
         self.has_data = False
 
-        #Layoutban lévő dolgok
+
+        #újcucc
+        # Új: Audio lejátszó (QMediaPlayer)
+        self.player = QMediaPlayer()
+        self.player.setNotifyInterval(100)
+
+        # Játékvezérlés csatlakoztatása
+        self.play_btn.clicked.connect(self.toggle_playback)
+        self.position_slider.sliderMoved.connect(self.seek_position)
+        self.player.positionChanged.connect(self.update_slider)
+        self.player.durationChanged.connect(self.set_slider_range)
+        self.player.mediaStatusChanged.connect(self.handle_media_status)
+
+        #
+
+        #1. oldal main-en. Hangfelvétel stb.
         self.record_btn.clicked.connect(self.audio_handler.toggle_recording)
         self.delete_btn.clicked.connect(self.audio_handler.delete_recording)
-        self.play_btn.clicked.connect(self.audio_handler.toggle_audio_play)
-        self.stat_btn.clicked.connect(self.audio_handler.process_audio)
+        #self.play_btn.clicked.connect(self.audio_handler.toggle_audio_play)
         self.checkBox.stateChanged.connect(self.audio_handler.toggle_manual_input)
 
-        #Diagrammok
+        #2. oldal main-en. Elemzés.
+        self.stat_btn.clicked.connect(self.audio_handler.process_audio)
+
+        #3. oldal main-en. Diagrammok.
         self.freq_checkbox.stateChanged.connect(self.statistics.update_statistics)
         self.dyn_checkbox.stateChanged.connect(self.statistics.update_statistics)
         self.timing_checkbox.stateChanged.connect(self.statistics.update_statistics)
@@ -110,6 +129,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.audio_handler.filename = file_path
             print(f"Kiválasztott fájl: {file_path}")  # Teszt
 
+            url = QUrl.fromLocalFile(file_path)
+            self.player.setMedia(QMediaContent(url))
+
 
     def go_to_login(self):
         self.stacked_widget.setCurrentIndex(1)
@@ -150,6 +172,37 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.login_btn.setText("Bejelentkezés/Regisztráció")
             print(f"Session kijelentkezve: {self.session.is_logged_in()}")
         
+
+    #újcucc
+
+    def toggle_playback(self):
+        if self.player.state() == QMediaPlayer.PlayingState:
+            self.player.pause()
+            self.play_btn.setText("Lejátszás")
+        else:
+            self.player.play()
+            self.play_btn.setText("Szünet")
+
+    def set_slider_range(self, duration):
+        self.position_slider.setRange(0, duration)
+
+    def update_slider(self, position):
+        self.position_slider.setValue(position)
+        self.update_time_label(position)
+
+    def seek_position(self, position):
+        self.player.setPosition(position)
+
+    def update_time_label(self, ms):
+        seconds = ms // 1000
+        mins = seconds // 60
+        secs = seconds % 60
+        self.time_lbl.setText(f"{mins:02}:{secs:02}")
+
+    def handle_media_status(self, status):
+        if status == QMediaPlayer.EndOfMedia:
+            self.play_btn.setText("Lejátszás")
+            self.player.setPosition(0)
 
 
 

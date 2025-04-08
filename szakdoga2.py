@@ -14,7 +14,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1000, 800)
+        MainWindow.resize(1000, 797)
         MainWindow.setStyleSheet("\n"
 "background-color: rgb(218, 218, 218);")
         self.centralwidget = QtWidgets.QWidget(MainWindow)
@@ -88,6 +88,13 @@ class Ui_MainWindow(object):
         self.refresh_btn.setEnabled(True)
         self.refresh_btn.setStyleSheet("font: 12pt \"Century Gothic\";")
         self.refresh_btn.setObjectName("refresh_btn")
+        self.position_slider = QtWidgets.QSlider(self.tab)
+        self.position_slider.setGeometry(QtCore.QRect(10, 340, 411, 22))
+        self.position_slider.setOrientation(QtCore.Qt.Horizontal)
+        self.position_slider.setObjectName("position_slider")
+        self.time_lbl = QtWidgets.QLabel(self.tab)
+        self.time_lbl.setGeometry(QtCore.QRect(440, 340, 55, 16))
+        self.time_lbl.setObjectName("time_lbl")
         self.tabWidget.addTab(self.tab, "")
         self.tab_2 = QtWidgets.QWidget()
         self.tab_2.setObjectName("tab_2")
@@ -155,6 +162,7 @@ class Ui_MainWindow(object):
         self.folder_lbl.setText(_translate("MainWindow", "Alapértelmezett mappa"))
         self.select_folder_btn.setText(_translate("MainWindow", "Válassz mappát"))
         self.refresh_btn.setText(_translate("MainWindow", "Frissítés"))
+        self.time_lbl.setText(_translate("MainWindow", "mp"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), _translate("MainWindow", "Felvétel"))
         self.result_lbl.setText(_translate("MainWindow", "Másodperc"))
         self.stat_btn.setText(_translate("MainWindow", "Stat"))

@@ -2,17 +2,17 @@ import pyaudio
 import wave
 import os
 import soundfile as sf
-from pydub import AudioSegment
 import librosa
-import io
 import threading
-from utils import Utils
+import tempfile
 
 from PyQt5.QtCore import QTimer
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import  QMessageBox
 
 from statistics_1 import My_Statistics
+from utils import Utils
+
 
 class AudioHandler:
     def __init__(self, main_window, file_name="", sound_folder = os.path.join(os.getcwd(), "sounds")):
@@ -20,8 +20,8 @@ class AudioHandler:
         self.filename = file_name
         self.soundfolder = sound_folder
 
-        directory = self.soundfolder
-        self.filename = os.path.join(directory, file_name)
+        self.directory = self.soundfolder
+        self.filename = os.path.join(self.directory, file_name)
 
         utils = Utils()
         Utils.create_directory(self.soundfolder)
@@ -135,6 +135,7 @@ class AudioHandler:
             QMessageBox.information(self.main_window, "Siker", "Felvétel mentve.")
 
             self.main_window.has_data = True  # Jelezzük, hogy van adat
+            self.main_window.update_file_list(self.soundfolder)
 
 
     def save_audio(self):
@@ -142,12 +143,16 @@ class AudioHandler:
         filename = self.main_window.filename_text.text()
 
         if not filename:
-            # Alapértelmezett
-            filename = self.filename
+            # Alapértelmezett file név.
+            filename = "recording.wav"
+            directory = os.path.dirname(self.filename)
+            self.filename = os.path.join(directory, filename)
         else:
             filename += ".wav"
             directory = os.path.dirname(self.filename)
             self.filename = os.path.join(directory, filename)
+
+
 
         
         with wave.open(self.filename, "wb") as wf:
@@ -180,10 +185,11 @@ class AudioHandler:
 
 
         if os.path.exists(self.filename):
-            wav_buffer, sr = self.convert_mp3_to_wav(filename)
-            try:
+            if filename.endswith('.mp3'):
+                wav_buffer, sr = self.convert_mp3_to_wav(filename)
                 filename = wav_buffer if wav_buffer else filename
 
+            try:
                 with wave.open(filename, "rb") as wf:
                     audio_interface = self.p
                     self.stream = audio_interface.open(format=audio_interface.get_format_from_width(wf.getsampwidth()),
@@ -198,7 +204,11 @@ class AudioHandler:
                         self.stream.write(data)
                         data = wf.readframes(1024)
 
-                    self.stop_audio()  # Leállítási művelet szálon kívül
+                    self.stop_audio()
+
+                if wav_buffer and os.path.exists(wav_buffer):
+                    os.remove(wav_buffer)  # Leállítási művelet szálon kívül
+
             except Exception as e:
                 QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a lejátszás során: {str(e)}")
         else:
@@ -230,20 +240,22 @@ class AudioHandler:
         else:
             QMessageBox.warning(self.main_window, "Hiba", "Nincs mentett felvétel.")
 
+        self.main_window.update_file_list(self.soundfolder)
+
 
     def process_audio(self):
         """Megadja hány másodperc a kiválasztott felvétel"""
         filename = self.filename
-        print(filename)
-        
-        print("filepath: " + self.filename)
+
+        print("process_audio file neve: " + filename)
+
         wav_buffer = None
     
         try:
             if os.path.exists(filename):
                 if filename.endswith('.mp3'):                   
                     wav_buffer, sr = self.convert_mp3_to_wav(filename)
-                    print(wav_buffer)
+                    print("wav buffer: " + wav_buffer)
                     filename = wav_buffer
 
 
@@ -262,7 +274,8 @@ class AudioHandler:
         except Exception as e:
             QMessageBox.warning(self.main_window, "Hiba" , f"Ismeretlen hiba történt: {str(e)}")
         finally:
-            pass
+            if wav_buffer and os.path.exists(wav_buffer):
+                os.remove(wav_buffer)
 
 
     def toggle_manual_input(self, state):
@@ -274,9 +287,15 @@ class AudioHandler:
             y, sr = librosa.load(mp3_filename, sr=None)
 
             wav_filename = mp3_filename.replace(".mp3", ".wav")
+            
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_wav:
+                wav_filename = tmp_wav.name
 
-            sf.write(wav_filename, y, sr)
-            print(wav_filename)
+                # WAV fájl mentése
+                sf.write(wav_filename, y, sr)
+                print(f"Ideiglenes WAV: {wav_filename}")
+
+
             return wav_filename, None
 
         except Exception as e:
