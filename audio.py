@@ -12,15 +12,17 @@ from PyQt5.QtCore import QTimer
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import  QMessageBox
 
-import statistics_1
+from statistics_1 import My_Statistics
 
 class AudioHandler:
-    def __init__(self, main_window, file_name="recording.wav", sound_folder = os.getcwd()):
+    def __init__(self, main_window, file_name="", sound_folder = os.path.join(os.getcwd(), "sounds")):
         self.main_window = main_window
         self.filename = file_name
-
-
         self.soundfolder = sound_folder
+
+        directory = self.soundfolder
+        self.filename = os.path.join(directory, file_name)
+
         utils = Utils()
         Utils.create_directory(self.soundfolder)
 
@@ -36,7 +38,7 @@ class AudioHandler:
 
 
         self.p = pyaudio.PyAudio()
-        self.statistics = statistics_1.My_Statistics(main_window)
+        self.statistics = My_Statistics(main_window)
 
         self.recording = False
         self.playing = False
@@ -144,7 +146,8 @@ class AudioHandler:
             filename = self.filename
         else:
             filename += ".wav"
-            filename = os.path.join(self.soundfolder, filename)
+            directory = os.path.dirname(self.filename)
+            self.filename = os.path.join(directory, filename)
 
         
         with wave.open(self.filename, "wb") as wf:
@@ -155,6 +158,7 @@ class AudioHandler:
 
         self.main_window.filename_text.clear()
         self.main_window.man_mp_input.clear()
+        self.main_window.update_file_list(self.soundfolder)
 
 
     def toggle_audio_play(self):
@@ -236,7 +240,7 @@ class AudioHandler:
         wav_buffer = None
     
         try:
-            if os.path.exists(self.filename):
+            if os.path.exists(filename):
                 if filename.endswith('.mp3'):                   
                     wav_buffer, sr = self.convert_mp3_to_wav(filename)
                     print(wav_buffer)
@@ -250,13 +254,15 @@ class AudioHandler:
                 
                 self.main_window.result_lbl.setText(f"Hangfájl hossza: {duration:.2f} mp")
                 self.main_window.has_data = True
-                self.statistics.update_statistics()
+                self.statistics.update_statistics(filename)
         except wave.Error as e:
             QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a hangfájl feldolgozásakor: {str(e)}")
         except FileNotFoundError as e:
             QMessageBox.warning(self.main_window, "Hiba", f"{filename} !!!Hiba történt a hangfájl feldolgozásakor: {str(e)}")
-        #else:
-            #QMessageBox.warning(self.main_window, "Hiba", "Nincs mentett felvétel az elemzéshez.")
+        except Exception as e:
+            QMessageBox.warning(self.main_window, "Hiba" , f"Ismeretlen hiba történt: {str(e)}")
+        finally:
+            pass
 
 
     def toggle_manual_input(self, state):
@@ -270,7 +276,7 @@ class AudioHandler:
             wav_filename = mp3_filename.replace(".mp3", ".wav")
 
             sf.write(wav_filename, y, sr)
-
+            print(wav_filename)
             return wav_filename, None
 
         except Exception as e:

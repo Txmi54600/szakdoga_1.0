@@ -60,9 +60,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if folder:
             QMessageBox.information(self, "Kiválasztott mappa", f"Kiválasztott mappa: {folder}")
             self.process_folder(folder)
+            self.folder = folder
         else:
             QMessageBox.warning(self, "Hiba", "Nincs mappa kiválasztva. 'Sounds' alapértelmezett mappa kiválaszva.")
             self.process_folder(self.default_folder)# Alapértelmezett mappa, ha nincs kiválasztva mappa
+            self.folder = self.default_folder
     
     def process_folder(self, folder_path):
         """A kiválasztott mappát feldolgozó metódus"""
@@ -75,12 +77,22 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     
     def update_file_list(self, folder_path):
         """Frissíti a ComboBox tartalmát az aktuális mappa hangfájljaival"""
-
         if folder_path:
             self.play_btn.setEnabled(True)
             self.file_selector.clear()
             audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
-            self.file_selector.addItems(audio_files)
+            if audio_files:
+                # Ha találunk fájlokat, hozzáadjuk őket egyesével
+                self.file_selector.addItems(audio_files)
+            else:
+                # Ha nincs fájl, egy üzenetet adunk hozzá
+                self.file_selector.addItem("Nincs hangfájl a mappában")
+                self.play_btn.setEnabled(False)
+        else:
+            folder_path = self.audio_handler.soundfolder
+            self.play_btn.setEnabled(True)
+            self.file_selector.clear()
+            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
             if audio_files:
                 # Ha találunk fájlokat, hozzáadjuk őket egyesével
                 self.file_selector.addItems(audio_files)

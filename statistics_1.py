@@ -5,21 +5,13 @@ import os
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 
 class My_Statistics:
-    def __init__(self, main_window, filename = "recording.wav"):
+    def __init__(self, main_window):
         self.main_window = main_window
 
-        self.sound_directory = "sounds"
-
-        self.filename = self.main_window.filename_text.text()
-        if not self.filename:
-            # Alapértelmezett
-            self.filename = filename
-        else:
-            self.filename += ".wav"
         
-        self.filename = os.path.join(self.sound_directory, filename)
 
-    def update_statistics(self):
+
+    def update_statistics(self, filename):
         # Tisztítás
         plt.close('all')
         for i in reversed(range(self.main_window.stats_layout.count())): 
@@ -29,7 +21,7 @@ class My_Statistics:
 
         if self.main_window.has_data:
             #  Betöltjük a hangfájlt
-            audio_path = self.filename
+            audio_path = filename
             y, sr = librosa.load(audio_path, sr=None)
 
             #  Tranziens detektálás (ütések)
