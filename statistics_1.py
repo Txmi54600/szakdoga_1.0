@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 import librosa
 import numpy as np
-import os
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 
 class My_Statistics:

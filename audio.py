@@ -166,8 +166,8 @@ class AudioHandler:
         self.main_window.update_file_list(self.soundfolder)
 
 
-    def toggle_audio_play(self):
-        """Elindítja vagy leállítja a lejátszást"""
+    """def toggle_audio_play(self):
+        "Elindítja vagy leállítja a lejátszást"
         if self.playing:
             self.stop_audio()
         else:
@@ -178,7 +178,7 @@ class AudioHandler:
 
 
     def play_audio(self):
-        """Lejátssza a rögzített hangot (külön szálon)"""
+        "Lejátssza a rögzített hangot (külön szálon)"
         filename = self.filename
         print(filename)
         print("filepath: " + self.filename)
@@ -216,7 +216,7 @@ class AudioHandler:
 
 
     def stop_audio(self):
-        """Leállítja a lejátszást"""
+        "Leállítja a lejátszást"
         if self.playing:
             self.playing = False
             if self.stream:
@@ -224,7 +224,7 @@ class AudioHandler:
                 self.stream.close()
                 self.stream = None
 
-            self.main_window.play_btn.setText("Lejátszás")
+            self.main_window.play_btn.setText("Lejátszás")"""
 
 
     def delete_recording(self):

@@ -142,9 +142,9 @@ background-color: rgb(218, 218, 218);</string>
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>440</y>
-        <width>971</width>
-        <height>121</height>
+        <y>400</y>
+        <width>975</width>
+        <height>180</height>
        </rect>
       </property>
       <property name="frameShape">
@@ -160,7 +160,7 @@ background-color: rgb(218, 218, 218);</string>
         <x>10</x>
         <y>20</y>
         <width>301</width>
-        <height>381</height>
+        <height>341</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="felvetel_layout">
@@ -289,11 +289,11 @@ color: rgb(255, 255, 255);</string>
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="">
+     <widget class="QWidget" name="layoutWidget">
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>410</y>
+        <y>370</y>
         <width>971</width>
         <height>24</height>
        </rect>
@@ -387,7 +387,7 @@ color: rgb(255, 255, 255);</string>
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="">
+     <widget class="QWidget" name="layoutWidget">
       <property name="geometry">
        <rect>
         <x>30</x>

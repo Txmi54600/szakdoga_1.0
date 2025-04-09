@@ -1,8 +1,5 @@
 import sys
 import os
-import matplotlib.pyplot as plt
-import librosa
-import numpy as np
 
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog, QVBoxLayout
 from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
@@ -24,10 +21,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super().__init__()
         self.setupUi(self)
 
+        #Alapértelemezett beállítások Itt!
         self.stacked_widget = stacked_widget
         self.session = session
         self.default_folder = os.path.join(os.getcwd(), "sounds")
-        self.filename = ""
+
+
+        audio_files = [f for f in os.listdir(self.default_folder) if f.endswith(('.wav', '.mp3'))]
+        if audio_files:
+            self.filename = audio_files[0]
+        else:
+            self.filename = None
 
 
         self.login_window = LoginWindow(self, session)
@@ -39,25 +43,23 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.has_data = False
 
 
-        #újcucc
-        # Új: Audio lejátszó (QMediaPlayer)
-        self.player = QMediaPlayer()
-        self.player.setNotifyInterval(100)
-
-        # Játékvezérlés csatlakoztatása
-        self.play_btn.clicked.connect(self.toggle_playback)
-        self.position_slider.sliderMoved.connect(self.seek_position)
-        self.player.positionChanged.connect(self.update_slider)
-        self.player.durationChanged.connect(self.set_slider_range)
-        self.player.mediaStatusChanged.connect(self.handle_media_status)
-
-        #
 
         #1. oldal main-en. Hangfelvétel stb.
         self.record_btn.clicked.connect(self.audio_handler.toggle_recording)
         self.delete_btn.clicked.connect(self.audio_handler.delete_recording)
+        self.play_btn.clicked.connect(self.toggle_playback)
         #self.play_btn.clicked.connect(self.audio_handler.toggle_audio_play)
         self.checkBox.stateChanged.connect(self.audio_handler.toggle_manual_input)
+
+        # Új: Audio lejátszó (QMediaPlayer)
+        self.player = QMediaPlayer()
+        self.player.setNotifyInterval(100)
+
+ 
+        self.position_slider.sliderMoved.connect(self.seek_position)
+        self.player.positionChanged.connect(self.update_slider)
+        self.player.durationChanged.connect(self.set_slider_range)
+        self.player.mediaStatusChanged.connect(self.handle_media_status)
 
         #2. oldal main-en. Elemzés.
         self.stat_btn.clicked.connect(self.audio_handler.process_audio)
@@ -75,7 +77,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         #file listák
         self.update_file_list(self.default_folder)
+        self.file_selected(self.filename)
+        self.show_waveform(os.path.join(self.default_folder, self.filename))
         self.file_selector.currentTextChanged.connect(self.file_selected)
+        self.file_selector.currentTextChanged.connect(lambda text: 
+            self.show_waveform(os.path.join(self.audio_handler.soundfolder, text)) 
+            if text and "Nincs hangfájl" not in text else None
+        )
+
         self.refresh_btn.clicked.connect(self.update_file_list)
 
         self.select_folder_btn.clicked.connect(self.select_folder)
@@ -108,6 +117,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.play_btn.setEnabled(True)
             self.file_selector.clear()
             audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+            self.filename = os.path.join(folder_path, audio_files[0])
             if audio_files:
                 # Ha találunk fájlokat, hozzáadjuk őket egyesével
                 self.file_selector.addItems(audio_files)
@@ -120,6 +130,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.play_btn.setEnabled(True)
             self.file_selector.clear()
             audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+            self.filename = os.path.join(folder_path, audio_files[0])
             if audio_files:
                 # Ha találunk fájlokat, hozzáadjuk őket egyesével
                 self.file_selector.addItems(audio_files)
@@ -133,14 +144,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         #Kezeli a kiválasztott filet
         folder_path = self.audio_handler.soundfolder
         if file_name:
-            self.filename = file_name
-            self.statistics = My_Statistics(self, self.filename)
             file_path = os.path.join(folder_path, file_name)
+            self.filename = file_path
+            self.statistics = My_Statistics(self, self.filename)
             self.audio_handler.filename = file_path
             print(f"Kiválasztott fájl: {file_path}")  # Teszt
 
             url = QUrl.fromLocalFile(file_path)
             self.player.setMedia(QMediaContent(url))
+        else:
+            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+            self.filename = os.path.join(folder_path, audio_files[0])
 
 
     def go_to_login(self):
@@ -216,55 +230,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     
     def show_waveform(self, wav_path):
-    # Ellenőrizzük, hogy már van-e layout
         if self.frame.layout() is None:
             layout = QVBoxLayout(self.frame)
             self.waveform = WaveformPlot(wav_path=wav_path)
             layout.addWidget(self.waveform)
+            self.frame.setLayout(layout)
         else:
-            # Ha már van layout, csak frissítsük a hullámformát
             if hasattr(self, "waveform"):
-                self.waveform.plot_waveform(wav_path)
-
-    
-    """def update_statistics(self, filename):
-
-        if not filename:
-            filename = self.filename
-
-        # Tisztítás
-        plt.close('all')
-        for i in reversed(range(self.main_window.stats_layout.count())): 
-            widget = self.main_window.stats_layout.itemAt(i).widget()
-            if widget is not None:
-                widget.deleteLater()
-
-        if self.main_window.has_data:
-            #  Betöltjük a hangfájlt
-            audio_path = filename
-            y, sr = librosa.load(audio_path, sr=None)
-
-            #  Tranziens detektálás (ütések)
-            onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=True)
-            onset_times = librosa.frames_to_time(onset_frames, sr=sr)
-
-            #  Dobütések kategorizálása
-            drum_hits = self.classify_drum_hits(y, sr, onset_frames)
-
-            #  Statisztikai adatok előállítása
-            frequency_data = {drum: drum_hits.count(drum) for drum in set(drum_hits)}
-            dynamics_data = [np.abs(y[librosa.time_to_samples(time, sr=sr)]) for time in onset_times]
-            timing_data = np.diff(onset_times).tolist()
-
-            #  Diagramok megjelenítése
-            if self.main_window.freq_checkbox.isChecked():
-                self.plot_drum_type_frequency(frequency_data)
-            if self.main_window.dyn_checkbox.isChecked():
-                self.plot_dynamics(dynamics_data)
-            if self.main_window.timing_checkbox.isChecked():
-                self.plot_timing(timing_data)"""
-
-
+                self.frame.layout().removeWidget(self.waveform)
+                self.waveform.deleteLater()
+            self.waveform = WaveformPlot(wav_path=wav_path)
+            self.frame.layout().addWidget(self.waveform)
 
 
 if __name__ == "__main__":
