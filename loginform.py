@@ -45,6 +45,10 @@ class Ui_loginWindow(object):
         self.label_3.setObjectName("label_3")
         self.username_text = QtWidgets.QLineEdit(self.widget)
         self.username_text.setGeometry(QtCore.QRect(110, 140, 421, 41))
+        font = QtGui.QFont()
+        font.setFamily("Century Gothic")
+        font.setPointSize(10)
+        self.username_text.setFont(font)
         self.username_text.setStyleSheet("background-color:rgba(0 , 0 , 0 , 0);\n"
 "border:none;\n"
 "border-bottom:2px solid rgba(105 ,118 ,132 ,255);\n"
@@ -53,6 +57,10 @@ class Ui_loginWindow(object):
         self.username_text.setObjectName("username_text")
         self.password_text = QtWidgets.QLineEdit(self.widget)
         self.password_text.setGeometry(QtCore.QRect(110, 260, 421, 41))
+        font = QtGui.QFont()
+        font.setFamily("Century Gothic")
+        font.setPointSize(10)
+        self.password_text.setFont(font)
         self.password_text.setStyleSheet("background-color:rgba(0 , 0 , 0 , 0);\n"
 "border:none;\n"
 "border-bottom:2px solid rgba(105 ,118 ,132 ,255);\n"

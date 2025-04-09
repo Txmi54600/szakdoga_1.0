@@ -38,7 +38,7 @@ class AudioHandler:
 
 
         self.p = pyaudio.PyAudio()
-        self.statistics = My_Statistics(main_window)
+        
 
         self.recording = False
         self.playing = False
@@ -266,7 +266,8 @@ class AudioHandler:
                 
                 self.main_window.result_lbl.setText(f"Hangfájl hossza: {duration:.2f} mp")
                 self.main_window.has_data = True
-                self.statistics.update_statistics(filename)
+                self.statistics = My_Statistics(self.main_window, self.filename)
+                self.statistics.update_statistics()
         except wave.Error as e:
             QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a hangfájl feldolgozásakor: {str(e)}")
         except FileNotFoundError as e:

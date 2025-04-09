@@ -1,7 +1,10 @@
 import sys
 import os
+import matplotlib.pyplot as plt
+import librosa
+import numpy as np
 
-from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog
+from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog, QVBoxLayout
 from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtCore import QUrl
 
@@ -13,6 +16,7 @@ from session import Session
 
 from audio import AudioHandler
 from statistics_1 import My_Statistics
+from waveplot import WaveformPlot
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -23,6 +27,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.stacked_widget = stacked_widget
         self.session = session
         self.default_folder = os.path.join(os.getcwd(), "sounds")
+        self.filename = ""
+
 
         self.login_window = LoginWindow(self, session)
 
@@ -55,6 +61,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         #2. oldal main-en. Elemzés.
         self.stat_btn.clicked.connect(self.audio_handler.process_audio)
+
+        
 
         #3. oldal main-en. Diagrammok.
         self.freq_checkbox.stateChanged.connect(self.statistics.update_statistics)
@@ -125,6 +133,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         #Kezeli a kiválasztott filet
         folder_path = self.audio_handler.soundfolder
         if file_name:
+            self.filename = file_name
+            self.statistics = My_Statistics(self, self.filename)
             file_path = os.path.join(folder_path, file_name)
             self.audio_handler.filename = file_path
             print(f"Kiválasztott fájl: {file_path}")  # Teszt
@@ -203,6 +213,57 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if status == QMediaPlayer.EndOfMedia:
             self.play_btn.setText("Lejátszás")
             self.player.setPosition(0)
+
+    
+    def show_waveform(self, wav_path):
+    # Ellenőrizzük, hogy már van-e layout
+        if self.frame.layout() is None:
+            layout = QVBoxLayout(self.frame)
+            self.waveform = WaveformPlot(wav_path=wav_path)
+            layout.addWidget(self.waveform)
+        else:
+            # Ha már van layout, csak frissítsük a hullámformát
+            if hasattr(self, "waveform"):
+                self.waveform.plot_waveform(wav_path)
+
+    
+    """def update_statistics(self, filename):
+
+        if not filename:
+            filename = self.filename
+
+        # Tisztítás
+        plt.close('all')
+        for i in reversed(range(self.main_window.stats_layout.count())): 
+            widget = self.main_window.stats_layout.itemAt(i).widget()
+            if widget is not None:
+                widget.deleteLater()
+
+        if self.main_window.has_data:
+            #  Betöltjük a hangfájlt
+            audio_path = filename
+            y, sr = librosa.load(audio_path, sr=None)
+
+            #  Tranziens detektálás (ütések)
+            onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=True)
+            onset_times = librosa.frames_to_time(onset_frames, sr=sr)
+
+            #  Dobütések kategorizálása
+            drum_hits = self.classify_drum_hits(y, sr, onset_frames)
+
+            #  Statisztikai adatok előállítása
+            frequency_data = {drum: drum_hits.count(drum) for drum in set(drum_hits)}
+            dynamics_data = [np.abs(y[librosa.time_to_samples(time, sr=sr)]) for time in onset_times]
+            timing_data = np.diff(onset_times).tolist()
+
+            #  Diagramok megjelenítése
+            if self.main_window.freq_checkbox.isChecked():
+                self.plot_drum_type_frequency(frequency_data)
+            if self.main_window.dyn_checkbox.isChecked():
+                self.plot_dynamics(dynamics_data)
+            if self.main_window.timing_checkbox.isChecked():
+                self.plot_timing(timing_data)"""
+
 
 
 
