@@ -10,11 +10,11 @@ from PyQt5.QtCore import QTimer
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import  QMessageBox
 
-from statistics_1 import My_Statistics
+from my_statistics import My_Statistics
 from utils import Utils
 
 
-class AudioHandler:
+class AudioRecorder:
     def __init__(self, main_window, file_name="", sound_folder = os.path.join(os.getcwd(), "sounds")):
         self.main_window = main_window
         self.filename = file_name
@@ -23,23 +23,18 @@ class AudioHandler:
         self.directory = self.soundfolder
         self.filename = os.path.join(self.directory, file_name)
 
-        utils = Utils()
         Utils.create_directory(self.soundfolder)
-
 
         audio_files = [f for f in os.listdir(self.soundfolder) if f.lower().endswith(('.mp3', '.wav'))]
 
         # Ha vannak ilyen fájlok
         if audio_files:
-            print("Talált hangfájlokat:", audio_files)
             self.main_window.has_data = True
         else:
-            print("Nincs .mp3 vagy .wav fájl a mappában.")
-
+            self.main_window.has_data = False
 
         self.p = pyaudio.PyAudio()
         
-
         self.recording = False
         self.playing = False
         self.play_stream = None
@@ -117,6 +112,7 @@ class AudioHandler:
 
 
     def audio_callback(self, in_data, frame_count, time_info, status_flags):
+        """Stack overflow azt mondta kell, úgyhogy itt van. Amúgy nem megy e-nélkül..."""
         self.audio_data.append(in_data)
         return (None, pyaudio.paContinue)
 
@@ -134,12 +130,18 @@ class AudioHandler:
             self.save_audio()
             QMessageBox.information(self.main_window, "Siker", "Felvétel mentve.")
 
+            self.show_temporary_message("Siker", "Felvétel mentve.")
+
+
             self.main_window.has_data = True  # Jelezzük, hogy van adat
             self.main_window.update_file_list(self.soundfolder)
 
+    def show_temporary_message(self, message, duration=3000):
+        self.info_lbl.setText(message)
+        self.info_lbl.show()
+        QTimer.singleShot(duration, self.info_lbl.hide)
 
     def save_audio(self):
-        """Elmenti a felvett hang anyagot"""
         filename = self.main_window.filename_text.text()
 
         if not filename:
@@ -152,79 +154,18 @@ class AudioHandler:
             directory = os.path.dirname(self.filename)
             self.filename = os.path.join(directory, filename)
 
-
-
-        
-        with wave.open(self.filename, "wb") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(self.fs)
-            wf.writeframes(b''.join(self.audio_data))
+        try:
+            with wave.open(self.filename, "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(self.fs)
+                wf.writeframes(b''.join(self.audio_data))
+        except Exception as e:
+            QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a hangfájl feldolgozásakor: {str(e)}")
 
         self.main_window.filename_text.clear()
         self.main_window.man_mp_input.clear()
         self.main_window.update_file_list(self.soundfolder)
-
-
-    """def toggle_audio_play(self):
-        "Elindítja vagy leállítja a lejátszást"
-        if self.playing:
-            self.stop_audio()
-        else:
-            self.playing = True
-            self.main_window.play_btn.setText("Stop")
-            self.audio_thread = threading.Thread(target=self.play_audio, daemon=True)  # Új szál
-            self.audio_thread.start()
-
-
-    def play_audio(self):
-        "Lejátssza a rögzített hangot (külön szálon)"
-        filename = self.filename
-        print(filename)
-        print("filepath: " + self.filename)
-
-
-        if os.path.exists(self.filename):
-            if filename.endswith('.mp3'):
-                wav_buffer, sr = self.convert_mp3_to_wav(filename)
-                filename = wav_buffer if wav_buffer else filename
-
-            try:
-                with wave.open(filename, "rb") as wf:
-                    audio_interface = self.p
-                    self.stream = audio_interface.open(format=audio_interface.get_format_from_width(wf.getsampwidth()),
-                                                    channels=wf.getnchannels(),
-                                                    rate=wf.getframerate(),
-                                                    output=True)
-
-                    data = wf.readframes(1024)
-                    while data and self.playing:
-                        if not self.playing:
-                            break
-                        self.stream.write(data)
-                        data = wf.readframes(1024)
-
-                    self.stop_audio()
-
-                if wav_buffer and os.path.exists(wav_buffer):
-                    os.remove(wav_buffer)  # Leállítási művelet szálon kívül
-
-            except Exception as e:
-                QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a lejátszás során: {str(e)}")
-        else:
-            QMessageBox.warning(self.main_window, "Hiba", "Nincs elérhető hangfájl!")
-
-
-    def stop_audio(self):
-        "Leállítja a lejátszást"
-        if self.playing:
-            self.playing = False
-            if self.stream:
-                self.stream.stop_stream()
-                self.stream.close()
-                self.stream = None
-
-            self.main_window.play_btn.setText("Lejátszás")"""
 
 
     def delete_recording(self):
@@ -246,60 +187,22 @@ class AudioHandler:
     def process_audio(self):
         """Megadja hány másodperc a kiválasztott felvétel"""
         filename = self.filename
-
-        print("process_audio file neve: " + filename)
-
-        wav_buffer = None
     
         try:
             if os.path.exists(filename):
-                if filename.endswith('.mp3'):                   
-                    wav_buffer, sr = self.convert_mp3_to_wav(filename)
-                    print("wav buffer: " + wav_buffer)
-                    filename = wav_buffer
-
-
-                with wave.open(self.filename, "rb") as wf:
-                    frames = wf.getnframes()
-                    rate = wf.getframerate()
-                    duration = frames / float(rate)  # Hangfájl hossza másodpercben
+                y, sr = librosa.load(filename, sr=None)
+                duration = len(y) / sr
                 
                 self.main_window.result_lbl.setText(f"Hangfájl hossza: {duration:.2f} mp")
                 self.main_window.has_data = True
                 self.statistics = My_Statistics(self.main_window, self.filename)
                 self.statistics.update_statistics()
-        except wave.Error as e:
-            QMessageBox.warning(self.main_window, "Hiba", f"Hiba történt a hangfájl feldolgozásakor: {str(e)}")
         except FileNotFoundError as e:
             QMessageBox.warning(self.main_window, "Hiba", f"{filename} !!!Hiba történt a hangfájl feldolgozásakor: {str(e)}")
         except Exception as e:
             QMessageBox.warning(self.main_window, "Hiba" , f"Ismeretlen hiba történt: {str(e)}")
-        finally:
-            if wav_buffer and os.path.exists(wav_buffer):
-                os.remove(wav_buffer)
 
 
     def toggle_manual_input(self, state):
         """A lineEdit mező megjelenítésének kezelése a CheckBox állapota alapján"""
         self.main_window.man_mp_input.setVisible(state == 0)  # Csak akkor látszik, ha nincs kipipálva
-
-    def convert_mp3_to_wav(self, mp3_filename):
-        try:
-            y, sr = librosa.load(mp3_filename, sr=None)
-
-            wav_filename = mp3_filename.replace(".mp3", ".wav")
-            
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_wav:
-                wav_filename = tmp_wav.name
-
-                # WAV fájl mentése
-                sf.write(wav_filename, y, sr)
-                print(f"Ideiglenes WAV: {wav_filename}")
-
-
-            return wav_filename, None
-
-        except Exception as e:
-            # Ha hiba történik, visszaadjuk az eredeti MP3 fájl nevét
-            print(f"Hiba történt: {str(e)}")
-            return None, None # Ha hiba történik, visszaadjuk az eredeti fájlt

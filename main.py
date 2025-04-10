@@ -1,7 +1,7 @@
 import sys
 import os
 
-from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog, QVBoxLayout
+from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox, QFileDialog
 from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtCore import QUrl
 
@@ -10,10 +10,10 @@ from login import LoginWindow
 from register import RegisterWindow
 from database import create_table
 from session import Session
+from audio_play import AudioPlayer
 
-from audio import AudioHandler
-from statistics_1 import My_Statistics
-from waveplot import WaveformPlot
+from audio_rec import AudioRecorder
+from my_statistics import My_Statistics
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -21,50 +21,47 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super().__init__()
         self.setupUi(self)
 
-        #Alapértelemezett beállítások Itt!
         self.stacked_widget = stacked_widget
         self.session = session
+        #Alapértelemezett beállítások Itt!
         self.default_folder = os.path.join(os.getcwd(), "sounds")
-
-
         audio_files = [f for f in os.listdir(self.default_folder) if f.endswith(('.wav', '.mp3'))]
         if audio_files:
             self.filename = audio_files[0]
         else:
             self.filename = None
 
-
-        self.login_window = LoginWindow(self, session)
-
         create_table()
 
-        self.audio_handler = AudioHandler(self)
+        self.login_window = LoginWindow(self, session)
+        self.audio_recorder = AudioRecorder(self)
+        self.audio_player = AudioPlayer(self)
         self.statistics = My_Statistics(self)
         self.has_data = False
 
-
-
-        #1. oldal main-en. Hangfelvétel stb.
-        self.record_btn.clicked.connect(self.audio_handler.toggle_recording)
-        self.delete_btn.clicked.connect(self.audio_handler.delete_recording)
-        self.play_btn.clicked.connect(self.toggle_playback)
-        #self.play_btn.clicked.connect(self.audio_handler.toggle_audio_play)
-        self.checkBox.stateChanged.connect(self.audio_handler.toggle_manual_input)
+        #1. oldal main-en. Hangfelvétel, lejátszó, stb...
+        self.record_btn.clicked.connect(self.audio_recorder.toggle_recording)
+        self.delete_btn.clicked.connect(self.audio_recorder.delete_recording)
+        self.checkBox.stateChanged.connect(self.audio_recorder.toggle_manual_input)
 
         # Új: Audio lejátszó (QMediaPlayer)
         self.player = QMediaPlayer()
-        self.player.setNotifyInterval(100)
+        self.play_btn.clicked.connect(self.audio_player.toggle_playback)
+        self.position_slider.sliderMoved.connect(self.audio_player.seek_position)
+        self.audio_player.player.positionChanged.connect(self.audio_player.update_slider)
+        self.audio_player.player.durationChanged.connect(self.audio_player.set_slider_range)
+        self.audio_player.player.mediaStatusChanged.connect(self.audio_player.handle_media_status)
 
- 
-        self.position_slider.sliderMoved.connect(self.seek_position)
-        self.player.positionChanged.connect(self.update_slider)
-        self.player.durationChanged.connect(self.set_slider_range)
-        self.player.mediaStatusChanged.connect(self.handle_media_status)
+        #file listák
+        self.update_file_list(self.default_folder)
+        if self.filename:
+            self.file_selected(self.filename)
+        self.file_selector.currentTextChanged.connect(self.file_selected)
+        self.refresh_btn.clicked.connect(self.update_file_list)
+        self.select_folder_btn.clicked.connect(self.select_folder)
 
         #2. oldal main-en. Elemzés.
-        self.stat_btn.clicked.connect(self.audio_handler.process_audio)
-
-        
+        self.stat_btn.clicked.connect(self.audio_recorder.process_audio)
 
         #3. oldal main-en. Diagrammok.
         self.freq_checkbox.stateChanged.connect(self.statistics.update_statistics)
@@ -72,22 +69,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.timing_checkbox.stateChanged.connect(self.statistics.update_statistics)
 
         #login
-        self.login_btn.clicked.connect(self.handle_login_button)
+        self.login_btn.clicked.connect(self.handle_logout_button)
         self.update_login_button()
 
-        #file listák
-        self.update_file_list(self.default_folder)
-        self.file_selected(self.filename)
-        self.show_waveform(os.path.join(self.default_folder, self.filename))
-        self.file_selector.currentTextChanged.connect(self.file_selected)
-        self.file_selector.currentTextChanged.connect(lambda text: 
-            self.show_waveform(os.path.join(self.audio_handler.soundfolder, text)) 
-            if text and "Nincs hangfájl" not in text else None
-        )
-
-        self.refresh_btn.clicked.connect(self.update_file_list)
-
-        self.select_folder_btn.clicked.connect(self.select_folder)
 
     def select_folder(self):
         #Mappa kiválasztása
@@ -106,7 +90,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """A kiválasztott mappát feldolgozó metódus"""
         print(f"A kiválasztott mappa elérési útvonal: {folder_path}")
         self.folder_lbl.setText(folder_path)
-        self.audio_handler.soundfolder = folder_path
+        self.audio_recorder.soundfolder = folder_path
         self.update_file_list(folder_path)
 
 
@@ -114,53 +98,70 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def update_file_list(self, folder_path):
         """Frissíti a ComboBox tartalmát az aktuális mappa hangfájljaival"""
         if folder_path:
+            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+
             self.play_btn.setEnabled(True)
             self.file_selector.clear()
-            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
-            self.filename = os.path.join(folder_path, audio_files[0])
             if audio_files:
                 # Ha találunk fájlokat, hozzáadjuk őket egyesével
                 self.file_selector.addItems(audio_files)
+                full_path = os.path.join(folder_path, audio_files[0])
+                self.filename = full_path
+                self.statistics.filename = full_path
             else:
                 # Ha nincs fájl, egy üzenetet adunk hozzá
                 self.file_selector.addItem("Nincs hangfájl a mappában")
                 self.play_btn.setEnabled(False)
         else:
-            folder_path = self.audio_handler.soundfolder
+            folder_path = self.audio_recorder.soundfolder # A különbség, alapértelmezett mappát nézzük.
+            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
+
             self.play_btn.setEnabled(True)
             self.file_selector.clear()
-            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
-            self.filename = os.path.join(folder_path, audio_files[0])
             if audio_files:
-                # Ha találunk fájlokat, hozzáadjuk őket egyesével
                 self.file_selector.addItems(audio_files)
+                full_path = os.path.join(folder_path, audio_files[0])
+                self.filename = full_path
+                self.statistics.filename = full_path
             else:
-                # Ha nincs fájl, egy üzenetet adunk hozzá
                 self.file_selector.addItem("Nincs hangfájl a mappában")
                 self.play_btn.setEnabled(False)
 
 
-    def file_selected(self, file_name):
-        #Kezeli a kiválasztott filet
-        folder_path = self.audio_handler.soundfolder
-        if file_name:
-            file_path = os.path.join(folder_path, file_name)
+    def file_selected(self, filename):
+        folder_path = self.audio_recorder.soundfolder
+
+        if filename == "Nincs hangfájl a mappában":
+            print("Nincs mit kiválasztani, mivel nincs fájl a mappában.")
+            self.filename = None
+            self.statistics.filename = None
+            self.audio_recorder.filename = None
+            self.play_btn.setEnabled(False)
+            self.delete_btn.setEnabled(False)
+            return  # Kilépünk a metódusból, semmi más nem történik
+
+        if filename:
+            file_path = os.path.join(folder_path, filename)
             self.filename = file_path
-            self.statistics = My_Statistics(self, self.filename)
-            self.audio_handler.filename = file_path
-            print(f"Kiválasztott fájl: {file_path}")  # Teszt
+            self.statistics.filename = file_path
+            self.audio_recorder.filename = file_path
+            self.statistics.show_waveform(file_path)
+            self.play_btn.setEnabled(True)
+            self.delete_btn.setEnabled(True)
+            print(f"Kiválasztott fájl: {file_path}")
 
             url = QUrl.fromLocalFile(file_path)
-            self.player.setMedia(QMediaContent(url))
+            self.audio_player.player.setMedia(QMediaContent(url))
         else:
-            audio_files = [f for f in os.listdir(folder_path) if f.endswith(('.wav', '.mp3'))]
-            self.filename = os.path.join(folder_path, audio_files[0])
+            self.filename = None
+            self.play_btn.setEnabled(False)
+
 
 
     def go_to_login(self):
         self.stacked_widget.setCurrentIndex(1)
 
-    def handle_login_button(self):
+    def handle_logout_button(self):
         if self.session.is_logged_in():
             # Kilépés
             msg = QMessageBox()
@@ -195,52 +196,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self.login_btn.setText("Bejelentkezés/Regisztráció")
             print(f"Session kijelentkezve: {self.session.is_logged_in()}")
-        
-
-    #újcucc
-
-    def toggle_playback(self):
-        if self.player.state() == QMediaPlayer.PlayingState:
-            self.player.pause()
-            self.play_btn.setText("Lejátszás")
-        else:
-            self.player.play()
-            self.play_btn.setText("Szünet")
-
-    def set_slider_range(self, duration):
-        self.position_slider.setRange(0, duration)
-
-    def update_slider(self, position):
-        self.position_slider.setValue(position)
-        self.update_time_label(position)
-
-    def seek_position(self, position):
-        self.player.setPosition(position)
-
-    def update_time_label(self, ms):
-        seconds = ms // 1000
-        mins = seconds // 60
-        secs = seconds % 60
-        self.time_lbl.setText(f"{mins:02}:{secs:02}")
-
-    def handle_media_status(self, status):
-        if status == QMediaPlayer.EndOfMedia:
-            self.play_btn.setText("Lejátszás")
-            self.player.setPosition(0)
-
-    
-    def show_waveform(self, wav_path):
-        if self.frame.layout() is None:
-            layout = QVBoxLayout(self.frame)
-            self.waveform = WaveformPlot(wav_path=wav_path)
-            layout.addWidget(self.waveform)
-            self.frame.setLayout(layout)
-        else:
-            if hasattr(self, "waveform"):
-                self.frame.layout().removeWidget(self.waveform)
-                self.waveform.deleteLater()
-            self.waveform = WaveformPlot(wav_path=wav_path)
-            self.frame.layout().addWidget(self.waveform)
 
 
 if __name__ == "__main__":
