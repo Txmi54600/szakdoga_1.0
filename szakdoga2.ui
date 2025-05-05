@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1001</width>
-    <height>797</height>
+    <height>798</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -33,12 +33,12 @@ background-color: rgb(218, 218, 218);</string>
 </string>
     </property>
     <property name="currentIndex">
-     <number>0</number>
+     <number>3</number>
     </property>
     <property name="tabBarAutoHide">
      <bool>false</bool>
     </property>
-    <widget class="QWidget" name="tab">
+    <widget class="QWidget" name="tab_1">
      <attribute name="title">
       <string>Felvétel</string>
      </attribute>
@@ -454,6 +454,82 @@ color: rgb(255, 255, 255);</string>
         </widget>
        </item>
       </layout>
+     </widget>
+    </widget>
+    <widget class="QWidget" name="tab_4">
+     <attribute name="title">
+      <string>Hang minták</string>
+     </attribute>
+     <widget class="QLabel" name="label_2">
+      <property name="geometry">
+       <rect>
+        <x>700</x>
+        <y>20</y>
+        <width>241</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">font: 12pt &quot;Century Gothic&quot;;</string>
+      </property>
+      <property name="text">
+       <string>Válaszd ki a hangot:</string>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="drum_sound_combo">
+      <property name="geometry">
+       <rect>
+        <x>700</x>
+        <y>60</y>
+        <width>291</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="three_sec_recorder_btn">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>50</y>
+        <width>411</width>
+        <height>41</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
+      </property>
+      <property name="text">
+       <string>3mp-es felvétel és mentés</string>
+      </property>
+     </widget>
+     <widget class="QListWidget" name="sample_list">
+      <property name="geometry">
+       <rect>
+        <x>430</x>
+        <y>50</y>
+        <width>256</width>
+        <height>281</height>
+       </rect>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="delete_sample_btn">
+      <property name="geometry">
+       <rect>
+        <x>130</x>
+        <y>100</y>
+        <width>291</width>
+        <height>41</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
+      </property>
+      <property name="text">
+       <string>Kijelölt elem törlése</string>
+      </property>
      </widget>
     </widget>
    </widget>
