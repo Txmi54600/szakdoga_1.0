@@ -1,10 +1,7 @@
 import pyaudio
 import wave
 import os
-import soundfile as sf
 import librosa
-import threading
-import tempfile
 
 from PyQt5.QtCore import QTimer
 from PyQt5 import QtWidgets
@@ -126,20 +123,12 @@ class AudioRecorder:
             self.main_window.record_btn.setText("Felvétel")
             self.main_window.checkBox.setEnabled(True)
             self.timer.stop()
-            
             self.save_audio()
             QMessageBox.information(self.main_window, "Siker", "Felvétel mentve.")
-
-            self.show_temporary_message("Siker", "Felvétel mentve.")
-
 
             self.main_window.has_data = True  # Jelezzük, hogy van adat
             self.main_window.update_file_list(self.soundfolder)
 
-    def show_temporary_message(self, message, duration=3000):
-        self.info_lbl.setText(message)
-        self.info_lbl.show()
-        QTimer.singleShot(duration, self.info_lbl.hide)
 
     def save_audio(self):
         filename = self.main_window.filename_text.text()

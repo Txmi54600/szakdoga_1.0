@@ -2,13 +2,35 @@ import matplotlib.pyplot as plt
 
 import librosa
 import numpy as np
+import os
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from sklearn.metrics.pairwise import cosine_similarity
+
+from matplotlib.figure import Figure
 
 class My_Statistics:
     def __init__(self, main_window, filename = ""):
         self.main_window = main_window
 
         self.filename = filename
+    
+    def load_sample_features(self, sample_dir="samples"):
+        sample_features = {}
+        for drum_type in os.listdir(sample_dir):
+            drum_path = os.path.join(sample_dir, drum_type)
+            if os.path.isdir(drum_path):
+                mfccs = []
+                for file in os.listdir(drum_path):
+                    if file.endswith(".wav"):
+                        y, sr = librosa.load(os.path.join(drum_path, file), sr=None)
+                        mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+                        mfcc_mean = np.mean(mfcc, axis=1)
+                        mfccs.append(mfcc_mean)
+                if mfccs:
+                    sample_features[drum_type] = np.mean(mfccs, axis=0)
+        return sample_features
+
+
 
     # Stat gombhoz van.
     def update_statistics(self):
@@ -44,29 +66,20 @@ class My_Statistics:
             self.show_waveform(audio_path)
 
     def classify_drum_hits(self, y, sr, onset_frames):
-        """Egyszerű dobhang felismerés frekvencia alapján, optimalizált"""
+        """ Egyszerű dobhang felismerés frekvencia alapján """
         drum_types = []
-
-        # Egyszer fut le a piptrack
-        pitches, magnitudes = librosa.piptrack(y=y, sr=sr)
-
         for onset in onset_frames:
-            frame = onset  # Ez index a frames-ekben
-            pitch_slice = pitches[:, frame]
-            mag_slice = magnitudes[:, frame]
+            onset_sample = librosa.time_to_samples(onset, sr=sr)
+            pitch, _ = librosa.piptrack(y=y, sr=sr)
 
-            if mag_slice.any():
-                index = mag_slice.argmax()
-                dominant_pitch = pitch_slice[index]
-            else:
-                dominant_pitch = 0
-
-            if dominant_pitch < 100:
+            # Egyszerű frekvencia-elemzés azonosításhoz
+            if pitch.mean() < 100:
                 drum_types.append("Bass Drum")
-            elif 100 <= dominant_pitch < 200:
+            elif 100 <= pitch.mean() < 200:
                 drum_types.append("Snare")
             else:
                 drum_types.append("Cymbals")
+
 
         return drum_types
 
@@ -108,6 +121,14 @@ class My_Statistics:
         canvas.draw()
 
         plt.close(fig)
+
+    def show_timing_plot(self, timestamps):
+        fig = Figure(figsize=(4, 2))
+        canvas = FigureCanvas(fig)
+        ax = fig.add_subplot(111)
+        ax.plot(timestamps, [1]*len(timestamps), 'ro')  # csak időbélyeg, y-tengely nem érdekes
+        ax.set_title("Ütések időzítése")
+        self.plotLayout.addWidget(canvas)  # QVBoxLayout pl. a grafikon helyére
 
 
     def show_waveform(self, audio_path):

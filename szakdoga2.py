@@ -138,6 +138,10 @@ class Ui_MainWindow(object):
         self.waveform_layout = QtWidgets.QVBoxLayout()
         self.waveform_layout.setObjectName("waveform_layout")
         self.verticalLayout_3.addLayout(self.waveform_layout)
+        self.info_lbl = QtWidgets.QLabel(self.tab_1)
+        self.info_lbl.setGeometry(QtCore.QRect(390, 160, 221, 121))
+        self.info_lbl.setStyleSheet("font: 16pt \"Century Gothic\";")
+        self.info_lbl.setObjectName("info_lbl")
         self.tabWidget.addTab(self.tab_1, "")
         self.tab_2 = QtWidgets.QWidget()
         self.tab_2.setObjectName("tab_2")
@@ -241,7 +245,7 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(0)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
     def retranslateUi(self, MainWindow):
@@ -258,6 +262,7 @@ class Ui_MainWindow(object):
         self.checkBox.setText(_translate("MainWindow", "Felvétel manuálisan"))
         self.play_btn.setText(_translate("MainWindow", "Lejátszás"))
         self.time_lbl.setText(_translate("MainWindow", "00:00"))
+        self.info_lbl.setText(_translate("MainWindow", "TextLabel"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_1), _translate("MainWindow", "Felvétel"))
         self.result_lbl.setText(_translate("MainWindow", "Másodperc"))
         self.stat_btn.setText(_translate("MainWindow", "Stat"))

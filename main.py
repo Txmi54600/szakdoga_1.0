@@ -12,7 +12,6 @@ from database import create_table
 from session import Session
 from audio_play import AudioPlayer
 
-
 import threading
 import sounddevice as sd
 from scipy.io.wavfile import write, read
@@ -28,6 +27,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         super().__init__()
         self.setupUi(self)
 
+        self.info_lbl.hide()
+
         self.stacked_widget = stacked_widget
         self.session = session
         #Alapértelemezett beállítások Itt!
@@ -38,15 +39,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         else:
             self.filename = None
 
-        create_table()
+        #Optimalizálás test
+        #create_table()
 
         self.login_window = LoginWindow(self, session)
         self.audio_recorder = AudioRecorder(self)
         self.audio_player = AudioPlayer(self)
         self.statistics = My_Statistics(self)
         self.has_data = False
-
-
 
 
         #1. oldal main-en. Hangfelvétel, lejátszó, stb...
@@ -115,7 +115,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.folder_lbl.setText(folder_path)
         self.audio_recorder.soundfolder = folder_path
         self.update_file_list(folder_path)
-
 
     
     def update_file_list(self, folder_path):
@@ -215,10 +214,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def update_login_button(self):
         if self.session.is_logged_in():
             self.login_btn.setText("Kijelentkezés")
-            print(f"Session bejelentkezve: {self.session.is_logged_in()}")
+            #print(f"Session bejelentkezve: {self.session.is_logged_in()}")
         else:
             self.login_btn.setText("Bejelentkezés/Regisztráció")
-            print(f"Session kijelentkezve: {self.session.is_logged_in()}")
+            #print(f"Session kijelentkezve: {self.session.is_logged_in()}")
 
     #Hang minták(tab_4) tab
     def start_recording_thread(self):
@@ -258,21 +257,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.three_sec_recorder_btn.setText("➡️ Rögzítés (3 mp) és mentés")
             self.update_sample_list()
 
-    """def play_sample(self):
-        drum_type = self.drum_sound_combo.currentText()
-        file_path = os.path.join(self.base_path, drum_type, f"{drum_type}.wav")
-
-        if not os.path.exists(file_path):
-            QMessageBox.information("Hiba", f"Nincs elérhető default.wav a következőhöz: {drum_type}")
-            return
-
-        try:
-            fs, data = read(file_path)
-            if data.ndim > 1:
-                data = data[:, 0]  # csak az első csatorna ha sztereó
-            sd.play(data, fs)
-        except Exception as e:
-            self.show_message("Hiba", str(e))"""
 
     def update_sample_list(self):
         drum_type = self.drum_sound_combo.currentText()
@@ -325,6 +309,22 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.update_sample_list()
             except Exception as e:
                 QMessageBox.critical(self, "Hiba", f"Nem sikerült törölni a fájlt:\n{str(e)}")
+
+    def show_feedback(self, accuracy, timing_offset, pattern_name):
+        if accuracy >= 90:
+            msg = f"Nagyon jó! A {pattern_name} alap {accuracy}% pontossággal ment."
+        elif accuracy >= 75:
+            msg = f"Jó kezdet! A {pattern_name} alap {accuracy}% pontosságú volt. Próbálj egyenletesebben játszani."
+        else:
+            msg = f"Fejlesztendő. A {pattern_name} alap csak {accuracy}% pontosságú volt."
+
+        if abs(timing_offset) > 100:
+            detail = f"Az ütések átlagosan {timing_offset:.0f} ms-al tértek el a kívánt tempótól."
+        else:
+            detail = "Az időzítésed stabil volt."
+
+        self.lbl_feedback.setText(msg + "\n" + detail)
+        self.progress_accuracy.setValue(int(accuracy))
 
 
 if __name__ == "__main__":
