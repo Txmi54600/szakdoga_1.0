@@ -366,68 +366,14 @@ color: rgb(255, 255, 255);</string>
        <string>Stat</string>
       </property>
      </widget>
-     <widget class="QLabel" name="label_3">
+     <widget class="QTextEdit" name="info_text">
       <property name="geometry">
        <rect>
-        <x>560</x>
-        <y>60</y>
-        <width>361</width>
-        <height>51</height>
+        <x>430</x>
+        <y>30</y>
+        <width>461</width>
+        <height>521</height>
        </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
-      </property>
-      <property name="text">
-       <string>TextLabel</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="label_4">
-      <property name="geometry">
-       <rect>
-        <x>560</x>
-        <y>130</y>
-        <width>361</width>
-        <height>51</height>
-       </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
-      </property>
-      <property name="text">
-       <string>TextLabel</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="label_5">
-      <property name="geometry">
-       <rect>
-        <x>560</x>
-        <y>200</y>
-        <width>361</width>
-        <height>51</height>
-       </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
-      </property>
-      <property name="text">
-       <string>TextLabel</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="label_6">
-      <property name="geometry">
-       <rect>
-        <x>560</x>
-        <y>270</y>
-        <width>361</width>
-        <height>51</height>
-       </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
-      </property>
-      <property name="text">
-       <string>TextLabel</string>
       </property>
      </widget>
     </widget>
@@ -475,7 +421,7 @@ color: rgb(255, 255, 255);</string>
           <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
          </property>
          <property name="text">
-          <string>Show Drum Frequency</string>
+          <string>Időbeli eloszlás</string>
          </property>
         </widget>
        </item>
@@ -494,7 +440,7 @@ color: rgb(255, 255, 255);</string>
           <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
          </property>
          <property name="text">
-          <string>Show Strike Dynamics</string>
+          <string>Dobütések gyakorisága</string>
          </property>
         </widget>
        </item>
@@ -513,7 +459,7 @@ color: rgb(255, 255, 255);</string>
           <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
          </property>
          <property name="text">
-          <string>Show Strike Timing</string>
+          <string>Átlagos önbizalom</string>
          </property>
         </widget>
        </item>

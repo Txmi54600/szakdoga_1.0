@@ -3,6 +3,13 @@ import matplotlib.pyplot as plt
 import librosa
 import numpy as np
 import os
+
+import test_recognition2
+
+
+from collections import Counter
+from collections import defaultdict
+
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -40,28 +47,22 @@ class My_Statistics:
         if self.main_window.has_data:
             #  Betöltjük a hangfájlt
             audio_path = self.filename
-            y, sr = librosa.load(audio_path, sr=None)
+            #results = test_2.detect_and_classify_beats(audio_path)
+            results = test_recognition2.analyze_long_file(audio_path, "samples")
 
-            #  Tranziens detektálás (ütések)
-            onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=True)
-            onset_times = librosa.frames_to_time(onset_frames, sr=sr)
+            self.main_window.info_text.clear()
 
-            #  Dobütések kategorizálása
-            drum_hits = self.classify_drum_hits(y, sr, onset_frames)
-
-            #  Statisztikai adatok előállítása
-            frequency_data = {drum: drum_hits.count(drum) for drum in set(drum_hits)}
-            dynamics_data = [np.abs(y[librosa.time_to_samples(time, sr=sr)]) for time in onset_times]
-            timing_data = np.diff(onset_times).tolist()
+            for timestamp, label, confidence in results:
+                self.main_window.info_text.append(f"{timestamp:.2f} s: {label}")
 
             #  Diagramok megjelenítése
             #  MÉG NEM KÉSZ ÁLLAPOT     #  TESZT
             if self.main_window.freq_checkbox.isChecked():
-                self.plot_drum_type_frequency(frequency_data)
+                self.plot_drum_type_frequency(results)
             if self.main_window.dyn_checkbox.isChecked():
-                self.plot_dynamics(dynamics_data)
+                self.plot_dynamics(results)
             if self.main_window.timing_checkbox.isChecked():
-                self.plot_timing(timing_data)
+                self.plot_timing(results)
             
             self.show_waveform(audio_path)
 
@@ -84,11 +85,22 @@ class My_Statistics:
         return drum_types
 
     def plot_drum_type_frequency(self, data):
-        fig, ax = plt.subplots()
-        ax.bar(data.keys(), data.values(), color='skyblue')
-        ax.set_xlabel('Drum Type')
-        ax.set_ylabel('Frequency')
-        ax.set_title('Drum Sound Frequency')
+        times = [t for t, _,_ in data]
+        labels = [l for _, l,_ in data]
+
+        unique_labels = sorted(set(labels))
+        label_to_y = {label: i for i, label in enumerate(unique_labels)}
+        y_vals = [label_to_y[label] for label in labels]
+
+        fig, ax = plt.subplots(figsize=(8, 3))
+        scatter = ax.scatter(times, y_vals, c=y_vals, cmap='tab10', s=60, marker='o')
+
+        ax.set_yticks(range(len(unique_labels)))
+        ax.set_yticklabels(unique_labels)
+        ax.set_xlabel("Idő (s)")
+        ax.set_title("Dobütések időbeli eloszlása")
+        ax.grid(True, linestyle="--", alpha=0.3)
+        fig.tight_layout()
 
         canvas = FigureCanvas(fig)
         self.main_window.stats_layout.addWidget(canvas)
@@ -97,11 +109,16 @@ class My_Statistics:
         plt.close(fig)
 
     def plot_dynamics(self, data):
-        fig, ax = plt.subplots()
-        ax.plot(data, marker='o', color='orange')
-        ax.set_xlabel('Strike Index')
-        ax.set_ylabel('Amplitude')
-        ax.set_title('Strike Dynamics')
+        labels = [l for _, l, _ in data]
+        count = Counter(labels)
+
+        fig, ax = plt.subplots(figsize=(6, 3))
+        ax.bar(count.keys(), count.values(), color='skyblue')
+        ax.set_xlabel("Dob típus")
+        ax.set_ylabel("Ütések száma")
+        ax.set_title("Dobütések gyakorisága")
+        ax.grid(axis='y', linestyle="--", alpha=0.4)
+        fig.tight_layout()
 
         canvas = FigureCanvas(fig)
         self.main_window.stats_layout.addWidget(canvas)
@@ -109,12 +126,22 @@ class My_Statistics:
 
         plt.close(fig)
 
+
     def plot_timing(self, data):
-        fig, ax = plt.subplots()
-        ax.bar(range(len(data)), data, color='green')
-        ax.set_xlabel('Strike Index')
-        ax.set_ylabel('Time Interval (s)')
-        ax.set_title('Strike Timing')
+        confidences = defaultdict(list)
+        for _, label, conf in data:
+            confidences[label].append(conf)
+
+        avg_conf = {k: sum(v)/len(v) for k, v in confidences.items()}
+
+        fig, ax = plt.subplots(figsize=(6, 3))
+        ax.bar(avg_conf.keys(), avg_conf.values(), color='lightgreen')
+        ax.set_ylim(0, 1)
+        ax.set_xlabel("Dob típus")
+        ax.set_ylabel("Átlagos bizalom")
+        ax.set_title("Átlagos modell bizalom dob típusonként")
+        ax.grid(axis='y', linestyle="--", alpha=0.4)
+        fig.tight_layout()
 
         canvas = FigureCanvas(fig)
         self.main_window.stats_layout.addWidget(canvas)

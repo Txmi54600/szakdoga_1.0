@@ -15,7 +15,6 @@ from audio_play import AudioPlayer
 import threading
 import sounddevice as sd
 from scipy.io.wavfile import write, read
-import numpy as np
 import re
 
 from audio_rec import AudioRecorder
@@ -26,8 +25,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, stacked_widget, session):
         super().__init__()
         self.setupUi(self)
-
-        self.info_lbl.hide()
 
         self.stacked_widget = stacked_widget
         self.session = session
