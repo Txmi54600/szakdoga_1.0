@@ -44,9 +44,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.audio_player = AudioPlayer(self)
         self.statistics = My_Statistics(self)
         self.has_data = False
+        
 
 
-        #1. oldal main-en. Hangfelvétel, lejátszó, stb...
+        #1. oldal main-en. Hangfelvétel, stb...
         self.record_btn.clicked.connect(self.audio_recorder.toggle_recording)
         self.delete_btn.clicked.connect(self.audio_recorder.delete_recording)
         self.checkBox.stateChanged.connect(self.audio_recorder.toggle_manual_input)
@@ -337,7 +338,8 @@ if __name__ == "__main__":
     stacked_widget.addWidget(main_window)   # 0. oldal
     stacked_widget.addWidget(login_window)  # 1. oldal
     stacked_widget.addWidget(register_window)  # 2. oldal
-    stacked_widget.setFixedSize(1000, 800)
+    stacked_widget.setFixedSize(1000, 791)
+    #os.environ["QT_SCALE_FACTOR"] = "1.5"
 
     stacked_widget.setCurrentIndex(0)
 

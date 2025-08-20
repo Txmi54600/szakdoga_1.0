@@ -195,3 +195,4 @@ class AudioRecorder:
     def toggle_manual_input(self, state):
         """A lineEdit mező megjelenítésének kezelése a CheckBox állapota alapján"""
         self.main_window.man_mp_input.setVisible(state == 0)  # Csak akkor látszik, ha nincs kipipálva
+        

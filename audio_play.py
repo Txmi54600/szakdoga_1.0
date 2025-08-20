@@ -47,3 +47,4 @@ class AudioPlayer:
             if self.main_window.play_btn:
                 self.main_window.play_btn.setText("Lejátszás")
             self.player.setPosition(0)
+            

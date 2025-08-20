@@ -14,15 +14,212 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1001, 798)
-        MainWindow.setStyleSheet("\n"
-"background-color: rgb(218, 218, 218);")
+        MainWindow.resize(1001, 792)
+        MainWindow.setStyleSheet("background-color: #ffcc00;\n"
+"")
         self.centralwidget = QtWidgets.QWidget(MainWindow)
+        self.centralwidget.setAutoFillBackground(False)
+        self.centralwidget.setStyleSheet("\n"
+"QPushButton {\n"
+"    background-color: #1e1e2f;\n"
+"    color: white;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 10px;\n"
+"    padding: 8px 16px;\n"
+"    font-size: 14px;\n"
+"    font-weight: bold;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"}\n"
+"\n"
+"QPushButton:hover {\n"
+"    background-color: #2b2b44;\n"
+"    border: 2px solid #ffcc00;\n"
+"    color: #ffcc00;\n"
+"}\n"
+"\n"
+"QPushButton:pressed {\n"
+"    padding-left: 9px;\n"
+"    padding-top: 9px;\n"
+"    padding-right: 7px;\n"
+"    padding-bottom: 7px;\n"
+"}\n"
+"\n"
+"QLineEdit {\n"
+"    background-color: #1e1e2f;\n"
+"    color: white;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 8px;\n"
+"    padding: 6px 10px;\n"
+"    font-size: 14px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"    selection-background-color: #ffcc00;\n"
+"    selection-color: #1e1e2f;\n"
+"}\n"
+"\n"
+"QLineEdit:focus {\n"
+"    border: 2px solid #ffcc00;\n"
+"    background-color: #2b2b44;\n"
+"    color: #ffcc00;\n"
+"}\n"
+"\n"
+"/* QLabel */\n"
+"QLabel {\n"
+"    color: white;\n"
+"    font-size: 14px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"}\n"
+"\n"
+"/* QLineEdit – előzőekhez illeszkedően */\n"
+"QLineEdit {\n"
+"    background-color: #1e1e2f;\n"
+"    color: white;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 8px;\n"
+"    padding: 6px 10px;\n"
+"    font-size: 14px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"    selection-background-color: #ffcc00;\n"
+"    selection-color: #1e1e2f;\n"
+"}\n"
+"QLineEdit:focus {\n"
+"    border: 2px solid #ffcc00;\n"
+"    background-color: #2b2b44;\n"
+"    color: #ffcc00;\n"
+"}\n"
+"\n"
+"/* QCheckBox */\n"
+"QCheckBox {\n"
+"    color: white;\n"
+"    font-size: 14px;\n"
+"    spacing: 8px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"}\n"
+"QCheckBox::indicator {\n"
+"    width: 16px;\n"
+"    height: 16px;\n"
+"    border-radius: 3px;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    background-color: #1e1e2f;\n"
+"}\n"
+"QCheckBox::indicator:checked {\n"
+"    background-color: #ffcc00;\n"
+"    border: 2px solid #ffaa00;\n"
+"}\n"
+"\n"
+"/* QComboBox */\n"
+"QComboBox {\n"
+"    background-color: #1e1e2f;\n"
+"    color: white;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 6px;\n"
+"    padding: 6px 10px;\n"
+"    font-size: 14px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"}\n"
+"QComboBox:hover {\n"
+"    border: 2px solid #ffcc00;\n"
+"    color: #ffcc00;\n"
+"}\n"
+"QComboBox QAbstractItemView {\n"
+"    background-color: #2b2b44;\n"
+"    color: white;\n"
+"    selection-background-color: #ffcc00;\n"
+"    selection-color: #1e1e2f;\n"
+"    border: none;\n"
+"}\n"
+"\n"
+"/* QTabWidget */\n"
+"QTabWidget::pane {\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 6px;\n"
+"    padding: 4px;\n"
+"    background: #1e1e2f;\n"
+"}\n"
+"QTabBar::tab {\n"
+"    background: #2b2b44;\n"
+"    color: white;\n"
+"    border: 1px solid #3e3e5e;\n"
+"    border-top-left-radius: 6px;\n"
+"    border-top-right-radius: 6px;\n"
+"    padding: 6px 12px;\n"
+"    font-size: 14px;\n"
+"}\n"
+"QTabBar::tab:selected {\n"
+"    background: #ffcc00;\n"
+"    color: #1e1e2f;\n"
+"    border: 1px solid #ffaa00;\n"
+"}\n"
+"\n"
+"/* QListWidget */\n"
+"QListWidget {\n"
+"    background-color: #1e1e2f;\n"
+"    color: white;\n"
+"    border: 2px solid #3e3e5e;\n"
+"    border-radius: 6px;\n"
+"    font-size: 14px;\n"
+"    font-family: \"Segoe UI\", \"Arial\", sans-serif;\n"
+"}\n"
+"QListWidget::item:selected {\n"
+"    background-color: #ffcc00;\n"
+"    color: #1e1e2f;\n"
+"    border-radius: 4px;\n"
+"}\n"
+"\n"
+"QSlider::groove:horizontal {\n"
+"    border: 1px solid #3e3e5e;\n"
+"    height: 6px;\n"
+"    background: #2b2b44;\n"
+"    border-radius: 3px;\n"
+"}\n"
+"\n"
+"QSlider::handle:horizontal {\n"
+"    background: #ffcc00;\n"
+"    border: 1px solid #ffaa00;\n"
+"    width: 14px;\n"
+"    height: 14px;\n"
+"    margin: -5px 0;\n"
+"    border-radius: 7px;\n"
+"}\n"
+"\n"
+"QSlider::groove:vertical {\n"
+"    border: 1px solid #3e3e5e;\n"
+"    width: 6px;\n"
+"    background: #2b2b44;\n"
+"    border-radius: 3px;\n"
+"}\n"
+"\n"
+"QSlider::handle:vertical {\n"
+"    background: #ffcc00;\n"
+"    border: 1px solid #ffaa00;\n"
+"    height: 14px;\n"
+"    width: 14px;\n"
+"    margin: 0 -5px;\n"
+"    border-radius: 7px;\n"
+"}\n"
+"\n"
+"")
         self.centralwidget.setObjectName("centralwidget")
         self.tabWidget = QtWidgets.QTabWidget(self.centralwidget)
-        self.tabWidget.setGeometry(QtCore.QRect(0, 120, 1012, 621))
-        self.tabWidget.setStyleSheet("font: 10pt \"MS Shell Dlg 2\";\n"
+        self.tabWidget.setGeometry(QtCore.QRect(0, 110, 1001, 681))
+        self.tabWidget.setStyleSheet("font: 12pt \"Century Gothic\";\n"
 "\n"
+"background-color: #1e1e2f;\n"
+"\n"
+"QTabWidget::pane {\n"
+"    background-image: url(:/qtbackround.png);\n"
+"    background-repeat: no-repeat;\n"
+"    background-position: center;\n"
+"    background-attachment: fixed;\n"
+"}\n"
+"\n"
+"QTabBar::tab {\n"
+"    background: lightgray;   /* fülek háttere */\n"
+"    padding: 8px;\n"
+"}\n"
+"\n"
+"QTabBar::tab:selected {\n"
+"    background: white;       /* aktív fül */\n"
+"}\n"
 "")
         self.tabWidget.setTabBarAutoHide(False)
         self.tabWidget.setObjectName("tabWidget")
@@ -34,7 +231,8 @@ class Ui_MainWindow(object):
         self.splitter.setObjectName("splitter")
         self.folder_lbl = QtWidgets.QLabel(self.splitter)
         self.folder_lbl.setMinimumSize(QtCore.QSize(450, 0))
-        self.folder_lbl.setStyleSheet("font: 10pt \"Century Gothic\";")
+        self.folder_lbl.setStyleSheet("font: 10pt \"Century Gothic\";\n"
+"color: white;")
         self.folder_lbl.setObjectName("folder_lbl")
         self.select_folder_btn = QtWidgets.QPushButton(self.splitter)
         self.select_folder_btn.setEnabled(True)
@@ -47,7 +245,8 @@ class Ui_MainWindow(object):
         self.file_selector = QtWidgets.QComboBox(self.splitter_2)
         self.file_selector.setEnabled(True)
         self.file_selector.setMinimumSize(QtCore.QSize(400, 0))
-        self.file_selector.setStyleSheet("font: 14pt \"Century Gothic\";")
+        self.file_selector.setStyleSheet("font: 14pt \"Century Gothic\";\n"
+"color: white;")
         self.file_selector.setObjectName("file_selector")
         self.refresh_btn = QtWidgets.QPushButton(self.splitter_2)
         self.refresh_btn.setEnabled(True)
@@ -59,7 +258,7 @@ class Ui_MainWindow(object):
         self.delete_btn.setStyleSheet("font: 14pt \"Century Gothic\";")
         self.delete_btn.setObjectName("delete_btn")
         self.verticalLayoutWidget = QtWidgets.QWidget(self.tab_1)
-        self.verticalLayoutWidget.setGeometry(QtCore.QRect(10, 20, 301, 341))
+        self.verticalLayoutWidget.setGeometry(QtCore.QRect(10, 10, 311, 351))
         self.verticalLayoutWidget.setObjectName("verticalLayoutWidget")
         self.felvetel_layout = QtWidgets.QVBoxLayout(self.verticalLayoutWidget)
         self.felvetel_layout.setContentsMargins(0, 0, 0, 0)
@@ -87,7 +286,8 @@ class Ui_MainWindow(object):
         self.felvetel_layout.addWidget(self.filename_text)
         self.record_btn = QtWidgets.QPushButton(self.verticalLayoutWidget)
         self.record_btn.setMinimumSize(QtCore.QSize(0, 40))
-        self.record_btn.setStyleSheet("font: 16pt \"Century Gothic\";")
+        self.record_btn.setStyleSheet("font: 16pt \"Century Gothic\";\n"
+"")
         self.record_btn.setObjectName("record_btn")
         self.felvetel_layout.addWidget(self.record_btn)
         self.man_mp_input = QtWidgets.QLineEdit(self.verticalLayoutWidget)
@@ -98,7 +298,9 @@ class Ui_MainWindow(object):
         self.checkBox = QtWidgets.QCheckBox(self.verticalLayoutWidget)
         self.checkBox.setMinimumSize(QtCore.QSize(0, 40))
         self.checkBox.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
-        self.checkBox.setStyleSheet("font: 14pt \"Century Gothic\";")
+        self.checkBox.setStyleSheet("font: 14pt \"Century Gothic\";\n"
+"color: white;\n"
+"")
         self.checkBox.setObjectName("checkBox")
         self.felvetel_layout.addWidget(self.checkBox)
         spacerItem = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
@@ -108,15 +310,15 @@ class Ui_MainWindow(object):
         self.play_btn.setObjectName("play_btn")
         self.felvetel_layout.addWidget(self.play_btn)
         self.layoutWidget = QtWidgets.QWidget(self.tab_1)
-        self.layoutWidget.setGeometry(QtCore.QRect(10, 370, 971, 24))
+        self.layoutWidget.setGeometry(QtCore.QRect(10, 370, 971, 35))
         self.layoutWidget.setObjectName("layoutWidget")
         self.sound_layout = QtWidgets.QHBoxLayout(self.layoutWidget)
         self.sound_layout.setContentsMargins(0, 0, 0, 0)
         self.sound_layout.setObjectName("sound_layout")
         self.time_lbl = QtWidgets.QLabel(self.layoutWidget)
         font = QtGui.QFont()
-        font.setFamily("MS Shell Dlg 2")
-        font.setPointSize(10)
+        font.setFamily("Century Gothic")
+        font.setPointSize(12)
         font.setBold(False)
         font.setItalic(False)
         font.setWeight(50)
@@ -130,7 +332,7 @@ class Ui_MainWindow(object):
         self.position_slider.setObjectName("position_slider")
         self.sound_layout.addWidget(self.position_slider)
         self.waveform_Widget = QtWidgets.QWidget(self.tab_1)
-        self.waveform_Widget.setGeometry(QtCore.QRect(0, 400, 993, 190))
+        self.waveform_Widget.setGeometry(QtCore.QRect(0, 400, 993, 221))
         self.waveform_Widget.setObjectName("waveform_Widget")
         self.verticalLayout_3 = QtWidgets.QVBoxLayout(self.waveform_Widget)
         self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
@@ -141,22 +343,48 @@ class Ui_MainWindow(object):
         self.tabWidget.addTab(self.tab_1, "")
         self.tab_2 = QtWidgets.QWidget()
         self.tab_2.setObjectName("tab_2")
-        self.result_lbl = QtWidgets.QLabel(self.tab_2)
-        self.result_lbl.setGeometry(QtCore.QRect(10, 10, 671, 61))
-        self.result_lbl.setStyleSheet("font: italic 18pt \"Century Gothic\";")
-        self.result_lbl.setObjectName("result_lbl")
-        self.stat_btn = QtWidgets.QPushButton(self.tab_2)
-        self.stat_btn.setGeometry(QtCore.QRect(0, 70, 241, 91))
+        self.horizontalLayoutWidget_2 = QtWidgets.QWidget(self.tab_2)
+        self.horizontalLayoutWidget_2.setGeometry(QtCore.QRect(40, 40, 911, 491))
+        self.horizontalLayoutWidget_2.setObjectName("horizontalLayoutWidget_2")
+        self.horizontalLayout_3 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_2)
+        self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_3.setObjectName("horizontalLayout_3")
+        self.verticalLayout_5 = QtWidgets.QVBoxLayout()
+        self.verticalLayout_5.setContentsMargins(0, -1, -1, -1)
+        self.verticalLayout_5.setSpacing(10)
+        self.verticalLayout_5.setObjectName("verticalLayout_5")
+        self.stat_btn = QtWidgets.QPushButton(self.horizontalLayoutWidget_2)
         self.stat_btn.setStyleSheet("font: 16pt \"Century Gothic\";")
         self.stat_btn.setObjectName("stat_btn")
-        self.info_text = QtWidgets.QTextEdit(self.tab_2)
-        self.info_text.setGeometry(QtCore.QRect(430, 30, 461, 521))
+        self.verticalLayout_5.addWidget(self.stat_btn)
+        self.result_lbl = QtWidgets.QLabel(self.horizontalLayoutWidget_2)
+        self.result_lbl.setMinimumSize(QtCore.QSize(350, 50))
+        self.result_lbl.setStyleSheet("font: italic 16pt \"Century Gothic\";\n"
+"color: #ffcc00;")
+        self.result_lbl.setObjectName("result_lbl")
+        self.verticalLayout_5.addWidget(self.result_lbl)
+        spacerItem1 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
+        self.verticalLayout_5.addItem(spacerItem1)
+        self.horizontalLayout_3.addLayout(self.verticalLayout_5)
+        spacerItem2 = QtWidgets.QSpacerItem(200, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+        self.horizontalLayout_3.addItem(spacerItem2)
+        self.verticalLayout_6 = QtWidgets.QVBoxLayout()
+        self.verticalLayout_6.setObjectName("verticalLayout_6")
+        self.label_3 = QtWidgets.QLabel(self.horizontalLayoutWidget_2)
+        self.label_3.setStyleSheet("font: 14pt \"Century Gothic\";")
+        self.label_3.setObjectName("label_3")
+        self.verticalLayout_6.addWidget(self.label_3)
+        self.info_text = QtWidgets.QTextEdit(self.horizontalLayoutWidget_2)
+        self.info_text.setStyleSheet("font: 12pt \"Century Gothic\";\n"
+"color: white;")
         self.info_text.setObjectName("info_text")
+        self.verticalLayout_6.addWidget(self.info_text)
+        self.horizontalLayout_3.addLayout(self.verticalLayout_6)
         self.tabWidget.addTab(self.tab_2, "")
         self.tab_3 = QtWidgets.QWidget()
         self.tab_3.setObjectName("tab_3")
         self.statsWidget = QtWidgets.QWidget(self.tab_3)
-        self.statsWidget.setGeometry(QtCore.QRect(15, 15, 970, 470))
+        self.statsWidget.setGeometry(QtCore.QRect(15, 15, 970, 511))
         self.statsWidget.setObjectName("statsWidget")
         self.verticalLayout_2 = QtWidgets.QVBoxLayout(self.statsWidget)
         self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
@@ -165,7 +393,7 @@ class Ui_MainWindow(object):
         self.stats_layout.setObjectName("stats_layout")
         self.verticalLayout_2.addLayout(self.stats_layout)
         self.layoutWidget1 = QtWidgets.QWidget(self.tab_3)
-        self.layoutWidget1.setGeometry(QtCore.QRect(30, 490, 281, 91))
+        self.layoutWidget1.setGeometry(QtCore.QRect(20, 530, 281, 91))
         self.layoutWidget1.setObjectName("layoutWidget1")
         self.checkbox_layout = QtWidgets.QVBoxLayout(self.layoutWidget1)
         self.checkbox_layout.setContentsMargins(0, 0, 0, 0)
@@ -206,31 +434,54 @@ class Ui_MainWindow(object):
         self.tabWidget.addTab(self.tab_3, "")
         self.tab_4 = QtWidgets.QWidget()
         self.tab_4.setObjectName("tab_4")
-        self.label_2 = QtWidgets.QLabel(self.tab_4)
-        self.label_2.setGeometry(QtCore.QRect(700, 20, 241, 31))
-        self.label_2.setStyleSheet("font: 12pt \"Century Gothic\";")
-        self.label_2.setObjectName("label_2")
-        self.drum_sound_combo = QtWidgets.QComboBox(self.tab_4)
-        self.drum_sound_combo.setGeometry(QtCore.QRect(700, 60, 291, 51))
-        self.drum_sound_combo.setStyleSheet("font: 16pt \"Century Gothic\";")
-        self.drum_sound_combo.setObjectName("drum_sound_combo")
-        self.three_sec_recorder_btn = QtWidgets.QPushButton(self.tab_4)
-        self.three_sec_recorder_btn.setGeometry(QtCore.QRect(10, 50, 411, 41))
+        self.horizontalLayoutWidget = QtWidgets.QWidget(self.tab_4)
+        self.horizontalLayoutWidget.setGeometry(QtCore.QRect(20, 20, 951, 381))
+        self.horizontalLayoutWidget.setObjectName("horizontalLayoutWidget")
+        self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget)
+        self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_2.setObjectName("horizontalLayout_2")
+        self.verticalLayout = QtWidgets.QVBoxLayout()
+        self.verticalLayout.setObjectName("verticalLayout")
+        self.three_sec_recorder_btn = QtWidgets.QPushButton(self.horizontalLayoutWidget)
         self.three_sec_recorder_btn.setStyleSheet("font: 16pt \"Century Gothic\";")
         self.three_sec_recorder_btn.setObjectName("three_sec_recorder_btn")
-        self.sample_list = QtWidgets.QListWidget(self.tab_4)
-        self.sample_list.setGeometry(QtCore.QRect(430, 50, 256, 281))
-        self.sample_list.setObjectName("sample_list")
-        self.delete_sample_btn = QtWidgets.QPushButton(self.tab_4)
-        self.delete_sample_btn.setGeometry(QtCore.QRect(130, 100, 291, 41))
-        self.delete_sample_btn.setStyleSheet("font: 16pt \"Century Gothic\";")
+        self.verticalLayout.addWidget(self.three_sec_recorder_btn)
+        self.delete_sample_btn = QtWidgets.QPushButton(self.horizontalLayoutWidget)
+        self.delete_sample_btn.setStyleSheet("font: 14pt \"Century Gothic\";")
         self.delete_sample_btn.setObjectName("delete_sample_btn")
+        self.verticalLayout.addWidget(self.delete_sample_btn)
+        spacerItem3 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
+        self.verticalLayout.addItem(spacerItem3)
+        self.horizontalLayout_2.addLayout(self.verticalLayout)
+        spacerItem4 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        self.horizontalLayout_2.addItem(spacerItem4)
+        self.sample_list = QtWidgets.QListWidget(self.horizontalLayoutWidget)
+        self.sample_list.setStyleSheet("color: white;")
+        self.sample_list.setObjectName("sample_list")
+        self.horizontalLayout_2.addWidget(self.sample_list)
+        spacerItem5 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        self.horizontalLayout_2.addItem(spacerItem5)
+        self.verticalLayout_4 = QtWidgets.QVBoxLayout()
+        self.verticalLayout_4.setObjectName("verticalLayout_4")
+        self.label_2 = QtWidgets.QLabel(self.horizontalLayoutWidget)
+        self.label_2.setStyleSheet("color: white;\n"
+"font: 12pt \"Century Gothic\";")
+        self.label_2.setObjectName("label_2")
+        self.verticalLayout_4.addWidget(self.label_2)
+        self.drum_sound_combo = QtWidgets.QComboBox(self.horizontalLayoutWidget)
+        self.drum_sound_combo.setStyleSheet("font: 16pt \"Century Gothic\";\n"
+"color: #ffcc00;")
+        self.drum_sound_combo.setObjectName("drum_sound_combo")
+        self.verticalLayout_4.addWidget(self.drum_sound_combo)
+        spacerItem6 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
+        self.verticalLayout_4.addItem(spacerItem6)
+        self.horizontalLayout_2.addLayout(self.verticalLayout_4)
         self.tabWidget.addTab(self.tab_4, "")
         self.label = QtWidgets.QLabel(self.centralwidget)
-        self.label.setGeometry(QtCore.QRect(0, 20, 1001, 81))
+        self.label.setGeometry(QtCore.QRect(0, 10, 1001, 91))
         self.label.setStyleSheet("font: 20pt \"Century Gothic\";\n"
-"color: rgb(110, 255, 255);\n"
-"background-color: rgb(166, 166, 166);\n"
+"color: #ffcc00;\n"
+"background-color: #1e1e2f;\n"
 "")
         self.label.setFrameShape(QtWidgets.QFrame.NoFrame)
         self.label.setFrameShadow(QtWidgets.QFrame.Plain)
@@ -239,7 +490,8 @@ class Ui_MainWindow(object):
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setObjectName("label")
         self.login_btn = QtWidgets.QPushButton(self.centralwidget)
-        self.login_btn.setGeometry(QtCore.QRect(800, 40, 181, 41))
+        self.login_btn.setGeometry(QtCore.QRect(770, 40, 211, 41))
+        self.login_btn.setStyleSheet("font: 8pt \"Century Gothic\";")
         self.login_btn.setObjectName("login_btn")
         MainWindow.setCentralWidget(self.centralwidget)
 
@@ -262,16 +514,18 @@ class Ui_MainWindow(object):
         self.play_btn.setText(_translate("MainWindow", "Lejátszás"))
         self.time_lbl.setText(_translate("MainWindow", "00:00"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_1), _translate("MainWindow", "Felvétel"))
-        self.result_lbl.setText(_translate("MainWindow", "Másodperc"))
         self.stat_btn.setText(_translate("MainWindow", "Stat"))
+        self.stat_btn.setShortcut(_translate("MainWindow", "Ctrl+S"))
+        self.result_lbl.setText(_translate("MainWindow", "Másodperc"))
+        self.label_3.setText(_translate("MainWindow", "Ütések:"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_2), _translate("MainWindow", "Elemzés"))
         self.freq_checkbox.setText(_translate("MainWindow", "Időbeli eloszlás"))
         self.dyn_checkbox.setText(_translate("MainWindow", "Dobütések gyakorisága"))
         self.timing_checkbox.setText(_translate("MainWindow", "Átlagos önbizalom"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), _translate("MainWindow", "Diagrammok"))
-        self.label_2.setText(_translate("MainWindow", "Válaszd ki a hangot:"))
         self.three_sec_recorder_btn.setText(_translate("MainWindow", "3mp-es felvétel és mentés"))
         self.delete_sample_btn.setText(_translate("MainWindow", "Kijelölt elem törlése"))
+        self.label_2.setText(_translate("MainWindow", "Válaszd ki a hangot:"))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_4), _translate("MainWindow", "Hang minták"))
-        self.label.setText(_translate("MainWindow", "Szakdolgozat cím "))
+        self.label.setText(_translate("MainWindow", "Drum Sound Recognition"))
         self.login_btn.setText(_translate("MainWindow", "Bejelentkezés/Regisztráció"))

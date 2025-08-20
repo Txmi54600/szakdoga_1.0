@@ -20,6 +20,9 @@ class My_Statistics:
         self.main_window = main_window
 
         self.filename = filename
+        self.waveform_color = '#1e1e2f'    # hullámforma színe
+        self.background_color = '#ffcc00'  # diagram háttere
+        self.text_color = 'white'
     
     def load_sample_features(self, sample_dir="samples"):
         sample_features = {}
@@ -58,7 +61,7 @@ class My_Statistics:
             #  Diagramok megjelenítése
             #  MÉG NEM KÉSZ ÁLLAPOT     #  TESZT
             if self.main_window.freq_checkbox.isChecked():
-                self.plot_drum_type_frequency(results)
+                self.plot_drum_types(results)
             if self.main_window.dyn_checkbox.isChecked():
                 self.plot_dynamics(results)
             if self.main_window.timing_checkbox.isChecked():
@@ -66,25 +69,8 @@ class My_Statistics:
             
             self.show_waveform(audio_path)
 
-    def classify_drum_hits(self, y, sr, onset_frames):
-        """ Egyszerű dobhang felismerés frekvencia alapján """
-        drum_types = []
-        for onset in onset_frames:
-            onset_sample = librosa.time_to_samples(onset, sr=sr)
-            pitch, _ = librosa.piptrack(y=y, sr=sr)
 
-            # Egyszerű frekvencia-elemzés azonosításhoz
-            if pitch.mean() < 100:
-                drum_types.append("Bass Drum")
-            elif 100 <= pitch.mean() < 200:
-                drum_types.append("Snare")
-            else:
-                drum_types.append("Cymbals")
-
-
-        return drum_types
-
-    def plot_drum_type_frequency(self, data):
+    def plot_drum_types(self, data):
         times = [t for t, _,_ in data]
         labels = [l for _, l,_ in data]
 
@@ -97,9 +83,12 @@ class My_Statistics:
 
         ax.set_yticks(range(len(unique_labels)))
         ax.set_yticklabels(unique_labels)
-        ax.set_xlabel("Idő (s)")
-        ax.set_title("Dobütések időbeli eloszlása")
+        ax.set_xlabel("Idő (s)" , color=self.text_color)
+        ax.set_title("Dobütések időbeli eloszlása", color=self.text_color)
         ax.grid(True, linestyle="--", alpha=0.3)
+        ax.tick_params(axis='x', colors=self.text_color)
+        ax.tick_params(axis='y', colors=self.text_color)
+        fig.patch.set_facecolor(self.waveform_color)
         fig.tight_layout()
 
         canvas = FigureCanvas(fig)
@@ -114,12 +103,14 @@ class My_Statistics:
 
         fig, ax = plt.subplots(figsize=(6, 3))
         ax.bar(count.keys(), count.values(), color='skyblue')
-        ax.set_xlabel("Dob típus")
-        ax.set_ylabel("Ütések száma")
-        ax.set_title("Dobütések gyakorisága")
+        ax.set_xlabel("Dob típus", color=self.text_color)
+        ax.set_ylabel("Ütések száma", color=self.text_color)
+        ax.set_title("Dobütések gyakorisága", color=self.text_color)
         ax.grid(axis='y', linestyle="--", alpha=0.4)
+        ax.tick_params(axis='x', colors=self.text_color)
+        ax.tick_params(axis='y', colors=self.text_color)
         fig.tight_layout()
-
+        fig.patch.set_facecolor(self.waveform_color)
         canvas = FigureCanvas(fig)
         self.main_window.stats_layout.addWidget(canvas)
         canvas.draw()
@@ -137,12 +128,15 @@ class My_Statistics:
         fig, ax = plt.subplots(figsize=(6, 3))
         ax.bar(avg_conf.keys(), avg_conf.values(), color='lightgreen')
         ax.set_ylim(0, 1)
-        ax.set_xlabel("Dob típus")
-        ax.set_ylabel("Átlagos bizalom")
-        ax.set_title("Átlagos modell bizalom dob típusonként")
+        ax.set_xlabel("Dob típus", color=self.text_color)
+        ax.set_ylabel("Átlagos bizalom", color=self.text_color)
+        ax.set_title("Átlagos modell bizalom dob típusonként", color=self.text_color)
         ax.grid(axis='y', linestyle="--", alpha=0.4)
+        ax.tick_params(axis='x', colors=self.text_color)
+        ax.tick_params(axis='y', colors=self.text_color)
+        fig.patch.set_facecolor(self.waveform_color)
         fig.tight_layout()
-
+        
         canvas = FigureCanvas(fig)
         self.main_window.stats_layout.addWidget(canvas)
         canvas.draw()
@@ -163,19 +157,25 @@ class My_Statistics:
         self.clear_layout(self.main_window.waveform_layout)
 
         fig, ax = plt.subplots(figsize=(6, 2), dpi=100)
-
         y, sr = librosa.load(audio_path, sr=None)
         duration = len(y) / sr
         time = np.linspace(0, duration, len(y))
 
-        ax.plot(time, y, color='blue', linewidth=0.8)
-        ax.set_xlabel('Idő [másodperc]')
-        ax.set_ylabel('Amplitúdó')
-        ax.set_title('Hangsáv hullámforma')
+        ax.set_xlabel('Idő [másodperc]', color=self.text_color)
+        ax.set_ylabel('Amplitúdó', color=self.text_color)
+        ax.set_title('Hangsáv hullámforma', color=self.text_color)
         ax.set_xlim(0, duration)
-        ax.grid(True, linestyle='--', alpha=0.4)
+        ax.grid(True, linestyle='--', alpha=0.4, color=self.text_color)
+        ax.set_facecolor(self.background_color)   # diagram háttere
+        ax.plot(time, y, color=self.waveform_color, linewidth=0.8)  # hullámforma színe
+        fig.patch.set_facecolor(self.waveform_color)
+        ax.tick_params(axis='x', colors=self.text_color)
+        ax.tick_params(axis='y', colors=self.text_color)
 
-        fig.tight_layout()
+        ax.set_xlim(0, duration)     # teljes hossz
+        ax.margins(x=0, y=0.05)      # x irányban 0 margó, y-ban egy kicsi maradjon
+        plt.subplots_adjust(left=0.08, right=0.98, top=0.88, bottom=0.18)
+        #fig.tight_layout()
         canvas = FigureCanvas(fig)
         self.main_window.waveform_layout.addWidget(canvas)
         canvas.draw()
