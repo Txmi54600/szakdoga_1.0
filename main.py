@@ -6,9 +6,9 @@ from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtCore import QUrl
 
 from szakdoga2 import Ui_MainWindow
-from login import LoginWindow
-from register import RegisterWindow
-from database import create_table
+#from login import LoginWindow
+#from register import RegisterWindow
+#from database import create_table
 from session import Session
 from audio_play import AudioPlayer
 
@@ -22,11 +22,11 @@ from my_statistics import My_Statistics
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
-    def __init__(self, stacked_widget, session):
+    def __init__(self, session):
         super().__init__()
         self.setupUi(self)
 
-        self.stacked_widget = stacked_widget
+        #self.stacked_widget = stacked_widget
         self.session = session
         #Alapértelemezett beállítások Itt!
         self.default_folder = os.path.join(os.getcwd(), "sounds")
@@ -39,13 +39,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         #Optimalizálás test
         #create_table()
 
-        self.login_window = LoginWindow(self, session)
+        # self.login_window = LoginWindow(self, session)
         self.audio_recorder = AudioRecorder(self)
         self.audio_player = AudioPlayer(self)
         self.statistics = My_Statistics(self)
-        self.has_data = False
-        
-
+        self.has_data = False      
 
         #1. oldal main-en. Hangfelvétel, stb...
         self.record_btn.clicked.connect(self.audio_recorder.toggle_recording)
@@ -69,23 +67,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.select_folder_btn.clicked.connect(self.select_folder)
 
         #2. oldal main-en. Elemzés.
-        self.stat_btn.clicked.connect(self.audio_recorder.process_audio)
+        self.stat_btn.clicked.connect(self.statistics.process_audio)
 
         #3. oldal main-en. Diagrammok.
-        self.freq_checkbox.stateChanged.connect(self.statistics.update_statistics)
-        self.dyn_checkbox.stateChanged.connect(self.statistics.update_statistics)
+        self.timing_checkbox.setEnabled(True)
+        self.dyn_checkbox.setEnabled(True)  
         self.timing_checkbox.stateChanged.connect(self.statistics.update_statistics)
+        self.dyn_checkbox.stateChanged.connect(self.statistics.update_statistics)
 
         #login
-        self.login_btn.clicked.connect(self.handle_logout_button)
-        self.update_login_button()
+        # self.login_btn.clicked.connect(self.handle_logout_button)
+        # self.update_login_button()
 
 
         #4. oldal main-en. Hang minták.
         self.sample_rate = 44100
         self.duration = 3
-        self.drum_types = ["snare", "kick", "hihat", "tom tom (12')", "tom tom(13')", "crash"]
         self.base_path = "samples"  # Alap mappa, itt lesznek a dob mappák
+        self.drum_types = self.get_drum_classes()
 
         self.drum_sound_combo.addItems(self.drum_types)
         self.three_sec_recorder_btn.clicked.connect(self.start_recording_thread)
@@ -152,7 +151,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         folder_path = self.audio_recorder.soundfolder
 
         if filename == "Nincs hangfájl a mappában":
-            print("Nincs mit kiválasztani, mivel nincs fájl a mappában.")
             self.filename = None
             self.statistics.filename = None
             self.audio_recorder.filename = None
@@ -177,47 +175,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.play_btn.setEnabled(False)
 
 
-
-    def go_to_login(self):
-        self.stacked_widget.setCurrentIndex(1)
-
-    def handle_logout_button(self):
-        if self.session.is_logged_in():
-            # Kilépés
-            msg = QMessageBox()
-            msg.setIcon(QMessageBox.Question)
-            msg.setWindowTitle("Kijelentkezés megerősítése")
-            msg.setText("Biztosan ki szeretnél jelentkezni?")
-            msg.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
-            msg.setDefaultButton(QMessageBox.Cancel)
-
-            result = msg.exec_()
-
-            if result == QMessageBox.Ok:
-                # Ha az OK gombra nyomott, kijelentkezés
-                self.session.logout()
-                self.update_login_button()
-
-                confirmation = QMessageBox()
-                confirmation.setIcon(QMessageBox.Information)
-                confirmation.setWindowTitle("Kijelentkezés")
-                confirmation.setText("Sikeresen kijelentkeztél.")
-                confirmation.setStandardButtons(QMessageBox.Ok)
-                confirmation.exec_()
-        else:
-            # Átváltunk a login oldalra
-            self.go_to_login()
+    #4. Hang minták(tab_4) tab
+    def get_drum_classes(self):
+        drum_classes = [
+            name for name in os.listdir(self.base_path)
+            if os.path.isdir(os.path.join(self.base_path, name))
+        ]
+        return drum_classes
 
 
-    def update_login_button(self):
-        if self.session.is_logged_in():
-            self.login_btn.setText("Kijelentkezés")
-            #print(f"Session bejelentkezve: {self.session.is_logged_in()}")
-        else:
-            self.login_btn.setText("Bejelentkezés/Regisztráció")
-            #print(f"Session kijelentkezve: {self.session.is_logged_in()}")
-
-    #Hang minták(tab_4) tab
     def start_recording_thread(self):
         thread = threading.Thread(target=self.record_and_save)
         thread.start()
@@ -239,7 +205,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         try:
             self.three_sec_recorder_btn.setEnabled(False)
-            self.three_sec_recorder_btn.setText("⏺️ Rögzítés folyamatban...")
+            self.three_sec_recorder_btn.setText("Rögzítés folyamatban...")
 
             # Felvétel
             recording = sd.rec(int(self.duration * self.sample_rate), samplerate=self.sample_rate, channels=1, dtype='int16')
@@ -252,7 +218,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             QMessageBox.warning("Hiba", str(e))
         finally:
             self.three_sec_recorder_btn.setEnabled(True)
-            self.three_sec_recorder_btn.setText("➡️ Rögzítés (3 mp) és mentés")
+            self.three_sec_recorder_btn.setText("Rögzítés (3 mp) és mentés")
             self.update_sample_list()
 
 
@@ -308,40 +274,66 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             except Exception as e:
                 QMessageBox.critical(self, "Hiba", f"Nem sikerült törölni a fájlt:\n{str(e)}")
 
-    def show_feedback(self, accuracy, timing_offset, pattern_name):
-        if accuracy >= 90:
-            msg = f"Nagyon jó! A {pattern_name} alap {accuracy}% pontossággal ment."
-        elif accuracy >= 75:
-            msg = f"Jó kezdet! A {pattern_name} alap {accuracy}% pontosságú volt. Próbálj egyenletesebben játszani."
-        else:
-            msg = f"Fejlesztendő. A {pattern_name} alap csak {accuracy}% pontosságú volt."
 
-        if abs(timing_offset) > 100:
-            detail = f"Az ütések átlagosan {timing_offset:.0f} ms-al tértek el a kívánt tempótól."
-        else:
-            detail = "Az időzítésed stabil volt."
+    # def go_to_login(self):
+    #     self.stacked_widget.setCurrentIndex(1)
 
-        self.lbl_feedback.setText(msg + "\n" + detail)
-        self.progress_accuracy.setValue(int(accuracy))
+    # def handle_logout_button(self):
+    #     if self.session.is_logged_in():
+    #         # Kilépés
+    #         msg = QMessageBox()
+    #         msg.setIcon(QMessageBox.Question)
+    #         msg.setWindowTitle("Kijelentkezés megerősítése")
+    #         msg.setText("Biztosan ki szeretnél jelentkezni?")
+    #         msg.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
+    #         msg.setDefaultButton(QMessageBox.Cancel)
+
+    #         result = msg.exec_()
+
+    #         if result == QMessageBox.Ok:
+    #             # Ha az OK gombra nyomott, kijelentkezés
+    #             self.session.logout()
+    #             self.update_login_button()
+
+    #             confirmation = QMessageBox()
+    #             confirmation.setIcon(QMessageBox.Information)
+    #             confirmation.setWindowTitle("Kijelentkezés")
+    #             confirmation.setText("Sikeresen kijelentkeztél.")
+    #             confirmation.setStandardButtons(QMessageBox.Ok)
+    #             confirmation.exec_()
+    #     else:
+    #         # Átváltunk a login oldalra
+    #         self.go_to_login()
+
+
+    # def update_login_button(self):
+    #     if self.session.is_logged_in():
+    #         self.login_btn.setText("Kijelentkezés")
+    #         #print(f"Session bejelentkezve: {self.session.is_logged_in()}")
+    #     else:
+    #         self.login_btn.setText("Bejelentkezés/Regisztráció")
+    #         #print(f"Session kijelentkezve: {self.session.is_logged_in()}")
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    stacked_widget = QStackedWidget()
+    #stacked_widget = QStackedWidget()
 
     session = Session()
 
-    main_window = MainWindow(stacked_widget, session)
-    login_window = LoginWindow(stacked_widget, session)
-    register_window = RegisterWindow(stacked_widget)
+    main_window = MainWindow(session)
 
-    stacked_widget.addWidget(main_window)   # 0. oldal
-    stacked_widget.addWidget(login_window)  # 1. oldal
-    stacked_widget.addWidget(register_window)  # 2. oldal
-    stacked_widget.setFixedSize(1000, 791)
-    #os.environ["QT_SCALE_FACTOR"] = "1.5"
+    #login_window = LoginWindow(stacked_widget, session)
+    #register_window = RegisterWindow(stacked_widget)
+    #stacked_widget.addWidget(main_window)   # 0. oldal
+    #stacked_widget.addWidget(login_window)  # 1. oldal
+    #stacked_widget.addWidget(register_window)  # 2. oldal
+    #stacked_widget.setFixedSize(1000, 791)
+    #stacked_widget.setCurrentIndex(0)
+    #stacked_widget.show()
 
-    stacked_widget.setCurrentIndex(0)
+    main_window.setFixedSize(1000, 790)
+    os.environ["QT_SCALE_FACTOR"] = "1.5"
+    main_window.show()
 
-    stacked_widget.show()
     sys.exit(app.exec_())

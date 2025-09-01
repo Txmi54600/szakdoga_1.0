@@ -7,7 +7,6 @@ from PyQt5.QtCore import QTimer
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import  QMessageBox
 
-from my_statistics import My_Statistics
 from utils import Utils
 
 
@@ -65,6 +64,8 @@ class AudioRecorder:
 
             if not manual_mode and self.main_window.man_mp_input.text():
                 self.update_status(self.recording)
+            
+            
 
             # Manuális felvétel
             if manual_mode:
@@ -171,25 +172,6 @@ class AudioRecorder:
             QMessageBox.warning(self.main_window, "Hiba", "Nincs mentett felvétel.")
 
         self.main_window.update_file_list(self.soundfolder)
-
-
-    def process_audio(self):
-        """Megadja hány másodperc a kiválasztott felvétel"""
-        filename = self.filename
-    
-        try:
-            if os.path.exists(filename):
-                y, sr = librosa.load(filename, sr=None)
-                duration = len(y) / sr
-                
-                self.main_window.result_lbl.setText(f"Hangfájl hossza: {duration:.2f} mp")
-                self.main_window.has_data = True
-                self.statistics = My_Statistics(self.main_window, self.filename)
-                self.statistics.update_statistics()
-        except FileNotFoundError as e:
-            QMessageBox.warning(self.main_window, "Hiba", f"{filename} !!!Hiba történt a hangfájl feldolgozásakor: {str(e)}")
-        except Exception as e:
-            QMessageBox.warning(self.main_window, "Hiba" , f"Ismeretlen hiba történt: {str(e)}")
 
 
     def toggle_manual_input(self, state):

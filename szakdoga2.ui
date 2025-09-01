@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1001</width>
-    <height>792</height>
+    <height>846</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -27,7 +27,7 @@ QPushButton {
     background-color: #1e1e2f;
     color: white;
     border: 2px solid #3e3e5e;
-    border-radius: 10px;
+    border-radius: 20px;
     padding: 8px 16px;
     font-size: 14px;
     font-weight: bold;
@@ -206,13 +206,13 @@ QSlider::handle:vertical {
     <property name="geometry">
      <rect>
       <x>0</x>
-      <y>110</y>
+      <y>80</y>
       <width>1001</width>
-      <height>681</height>
+      <height>721</height>
      </rect>
     </property>
     <property name="styleSheet">
-     <string notr="true">font: 12pt &quot;Century Gothic&quot;;
+     <string notr="true">font: 14pt &quot;Century Gothic&quot;;
 
 background-color: #1e1e2f;
 
@@ -234,7 +234,7 @@ QTabBar::tab:selected {
 </string>
     </property>
     <property name="currentIndex">
-     <number>1</number>
+     <number>0</number>
     </property>
     <property name="tabBarAutoHide">
      <bool>false</bool>
@@ -246,9 +246,9 @@ QTabBar::tab:selected {
      <widget class="QSplitter" name="splitter">
       <property name="geometry">
        <rect>
-        <x>330</x>
+        <x>309</x>
         <y>20</y>
-        <width>660</width>
+        <width>681</width>
         <height>60</height>
        </rect>
       </property>
@@ -263,7 +263,7 @@ QTabBar::tab:selected {
         </size>
        </property>
        <property name="styleSheet">
-        <string notr="true">font: 10pt &quot;Century Gothic&quot;;
+        <string notr="true">font: 12pt &quot;Century Gothic&quot;;
 color: white;</string>
        </property>
        <property name="text">
@@ -285,9 +285,9 @@ color: white;</string>
      <widget class="QSplitter" name="splitter_2">
       <property name="geometry">
        <rect>
-        <x>330</x>
+        <x>309</x>
         <y>100</y>
-        <width>660</width>
+        <width>681</width>
         <height>45</height>
        </rect>
       </property>
@@ -304,9 +304,12 @@ color: white;</string>
          <height>0</height>
         </size>
        </property>
+       <property name="cursor">
+        <cursorShape>PointingHandCursor</cursorShape>
+       </property>
        <property name="styleSheet">
         <string notr="true">font: 14pt &quot;Century Gothic&quot;;
-color: white;</string>
+color: #ffcc00;</string>
        </property>
       </widget>
       <widget class="QPushButton" name="refresh_btn">
@@ -346,8 +349,8 @@ color: white;</string>
        <rect>
         <x>10</x>
         <y>10</y>
-        <width>311</width>
-        <height>351</height>
+        <width>291</width>
+        <height>381</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="felvetel_layout">
@@ -362,7 +365,8 @@ color: white;</string>
          <property name="styleSheet">
           <string notr="true">font: 75 italic 14pt &quot;Century Gothic&quot;;
 background-color: rgb(0, 0, 0);
-color: rgb(255, 255, 255);</string>
+color: rgb(255, 255, 255);
+</string>
          </property>
          <property name="text">
           <string>Felvétel állapot</string>
@@ -429,7 +433,10 @@ color: rgb(255, 255, 255);</string>
           <string notr="true">font: 12pt &quot;Century Gothic&quot;;</string>
          </property>
          <property name="placeholderText">
-          <string>másodperc</string>
+          <string>Felvétel idő(mp)</string>
+         </property>
+         <property name="clearButtonEnabled">
+          <bool>false</bool>
          </property>
         </widget>
        </item>
@@ -483,7 +490,7 @@ color: white;
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>370</y>
+        <y>400</y>
         <width>971</width>
         <height>35</height>
        </rect>
@@ -494,7 +501,7 @@ color: white;
          <property name="font">
           <font>
            <family>Century Gothic</family>
-           <pointsize>12</pointsize>
+           <pointsize>14</pointsize>
            <weight>50</weight>
            <italic>false</italic>
            <bold>false</bold>
@@ -524,9 +531,9 @@ color: white;
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>400</y>
+        <y>430</y>
         <width>993</width>
-        <height>221</height>
+        <height>231</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -546,25 +553,34 @@ color: white;
         <x>40</x>
         <y>40</y>
         <width>911</width>
-        <height>491</height>
+        <height>668</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_3">
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_5">
          <property name="spacing">
-          <number>10</number>
+          <number>7</number>
+         </property>
+         <property name="sizeConstraint">
+          <enum>QLayout::SetMinimumSize</enum>
          </property>
          <property name="leftMargin">
           <number>0</number>
          </property>
          <item>
           <widget class="QPushButton" name="stat_btn">
+           <property name="maximumSize">
+            <size>
+             <width>250</width>
+             <height>500</height>
+            </size>
+           </property>
            <property name="styleSheet">
             <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
            </property>
            <property name="text">
-            <string>Stat</string>
+            <string>Elemzés</string>
            </property>
            <property name="shortcut">
             <string>Ctrl+S</string>
@@ -572,19 +588,26 @@ color: white;
           </widget>
          </item>
          <item>
-          <widget class="QLabel" name="result_lbl">
+          <widget class="QTextEdit" name="result2_lbl">
            <property name="minimumSize">
             <size>
-             <width>350</width>
-             <height>50</height>
+             <width>500</width>
+             <height>300</height>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">font: italic 16pt &quot;Century Gothic&quot;;
-color: #ffcc00;</string>
+            <string notr="true">font: 16pt &quot;Century Gothic&quot;;
+color: white;</string>
            </property>
-           <property name="text">
-            <string>Másodperc</string>
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+           <property name="html">
+            <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Century Gothic'; font-size:16pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;center&quot; style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:12pt;&quot;&gt;&lt;br /&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
           </widget>
          </item>
@@ -609,18 +632,21 @@ color: #ffcc00;</string>
           <enum>Qt::Horizontal</enum>
          </property>
          <property name="sizeType">
-          <enum>QSizePolicy::Fixed</enum>
+          <enum>QSizePolicy::Preferred</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-           <width>200</width>
-           <height>20</height>
+           <width>150</width>
+           <height>10</height>
           </size>
          </property>
         </spacer>
        </item>
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_6">
+         <property name="sizeConstraint">
+          <enum>QLayout::SetMinimumSize</enum>
+         </property>
          <item>
           <widget class="QLabel" name="label_3">
            <property name="styleSheet">
@@ -633,11 +659,40 @@ color: #ffcc00;</string>
          </item>
          <item>
           <widget class="QTextEdit" name="info_text">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>500</height>
+            </size>
+           </property>
            <property name="styleSheet">
             <string notr="true">font: 12pt &quot;Century Gothic&quot;;
 color: white;</string>
            </property>
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+           <property name="html">
+            <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Century Gothic'; font-size:12pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;center&quot; style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
           </widget>
+         </item>
+         <item>
+          <spacer name="verticalSpacer_5">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
          </item>
         </layout>
        </item>
@@ -654,7 +709,7 @@ color: white;</string>
         <x>15</x>
         <y>15</y>
         <width>970</width>
-        <height>511</height>
+        <height>541</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -666,15 +721,15 @@ color: white;</string>
      <widget class="QWidget" name="layoutWidget">
       <property name="geometry">
        <rect>
-        <x>20</x>
-        <y>530</y>
-        <width>281</width>
+        <x>30</x>
+        <y>560</y>
+        <width>261</width>
         <height>91</height>
        </rect>
       </property>
       <layout class="QVBoxLayout" name="checkbox_layout">
        <item>
-        <widget class="QCheckBox" name="freq_checkbox">
+        <widget class="QCheckBox" name="timing_checkbox">
          <property name="font">
           <font>
            <family>Century Gothic</family>
@@ -683,6 +738,9 @@ color: white;</string>
            <italic>false</italic>
            <bold>false</bold>
           </font>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
          </property>
          <property name="styleSheet">
           <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
@@ -703,30 +761,14 @@ color: white;</string>
            <bold>false</bold>
           </font>
          </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
          <property name="styleSheet">
           <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
          </property>
          <property name="text">
           <string>Dobütések gyakorisága</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QCheckBox" name="timing_checkbox">
-         <property name="font">
-          <font>
-           <family>Century Gothic</family>
-           <pointsize>10</pointsize>
-           <weight>50</weight>
-           <italic>false</italic>
-           <bold>false</bold>
-          </font>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">font: 10pt &quot;Century Gothic&quot;;</string>
-         </property>
-         <property name="text">
-          <string>Átlagos önbizalom</string>
          </property>
         </widget>
        </item>
@@ -743,7 +785,7 @@ color: white;</string>
         <x>20</x>
         <y>20</y>
         <width>951</width>
-        <height>381</height>
+        <height>591</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -755,7 +797,7 @@ color: white;</string>
             <string notr="true">font: 16pt &quot;Century Gothic&quot;;</string>
            </property>
            <property name="text">
-            <string>3mp-es felvétel és mentés</string>
+            <string>Rögzítés (3 mp) és mentés</string>
            </property>
           </widget>
          </item>
@@ -832,6 +874,9 @@ font: 12pt &quot;Century Gothic&quot;;</string>
          </item>
          <item>
           <widget class="QComboBox" name="drum_sound_combo">
+           <property name="cursor">
+            <cursorShape>PointingHandCursor</cursorShape>
+           </property>
            <property name="styleSheet">
             <string notr="true">font: 16pt &quot;Century Gothic&quot;;
 color: #ffcc00;</string>
@@ -863,7 +908,7 @@ color: #ffcc00;</string>
       <x>0</x>
       <y>10</y>
       <width>1001</width>
-      <height>91</height>
+      <height>61</height>
      </rect>
     </property>
     <property name="styleSheet">
@@ -889,22 +934,6 @@ background-color: #1e1e2f;
     </property>
     <property name="alignment">
      <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="login_btn">
-    <property name="geometry">
-     <rect>
-      <x>770</x>
-      <y>40</y>
-      <width>211</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">font: 8pt &quot;Century Gothic&quot;;</string>
-    </property>
-    <property name="text">
-     <string>Bejelentkezés/Regisztráció</string>
     </property>
    </widget>
   </widget>
