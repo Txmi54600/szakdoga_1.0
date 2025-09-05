@@ -2,9 +2,10 @@ import librosa
 import numpy as np
 import os
 from scipy.spatial.distance import cdist
+from librosa.sequence import dtw
 
 SAMPLE_RATE = 22050
-SEGMENT_DURATION = 0.3
+SEGMENT_DURATION = 0.1
 SAMPLE_FOLDER = "samples"
 
 def extract_mfcc(y, sr):
@@ -38,16 +39,36 @@ def load_samples(sample_root_folder):
     return samples
 
 def match_segment_to_samples(segment_mfcc, samples):
+    # best_label = None
+    # best_score = float('inf')
+    # for label, mfcc_list in samples.items():
+    #     for sample_mfcc in mfcc_list:
+    #         min_len = min(len(segment_mfcc), len(sample_mfcc))
+    #         dist = cdist(segment_mfcc[:min_len], sample_mfcc[:min_len], metric='euclidean')
+    #         score = np.mean(dist)
+    #         if score < best_score:
+    #             best_score = score
+    #             best_label = label
+    # return best_label, best_score
+
     best_label = None
     best_score = float('inf')
+
     for label, mfcc_list in samples.items():
         for sample_mfcc in mfcc_list:
+            # igazítsuk a két mátrixot hosszuk szerint
             min_len = min(len(segment_mfcc), len(sample_mfcc))
-            dist = cdist(segment_mfcc[:min_len], sample_mfcc[:min_len], metric='euclidean')
-            score = np.mean(dist)
+            seg = segment_mfcc[:min_len]
+            ref = sample_mfcc[:min_len]
+
+            # DTW számítás
+            cost, wp = dtw(seg.T, ref.T, metric='euclidean')
+            score = cost[-1, -1] / wp.shape[0]  # normalizált DTW költség
+
             if score < best_score:
                 best_score = score
                 best_label = label
+
     return best_label, best_score
 
 def analyze_long_file(audio_path, samples_folder):

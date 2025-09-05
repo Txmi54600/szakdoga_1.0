@@ -43,7 +43,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.audio_recorder = AudioRecorder(self)
         self.audio_player = AudioPlayer(self)
         self.statistics = My_Statistics(self)
-        self.has_data = False      
+        self.has_data = False
 
         #1. oldal main-en. Hangfelvétel, stb...
         self.record_btn.clicked.connect(self.audio_recorder.toggle_recording)
@@ -83,7 +83,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         #4. oldal main-en. Hang minták.
         self.sample_rate = 44100
         self.duration = 3
-        self.base_path = "samples"  # Alap mappa, itt lesznek a dob mappák
+        self.base_path = "downloads"  # Alap mappa, itt lesznek a dob mappák
         self.drum_types = self.get_drum_classes()
 
         self.drum_sound_combo.addItems(self.drum_types)

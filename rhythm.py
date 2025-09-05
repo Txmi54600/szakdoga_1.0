@@ -1,6 +1,8 @@
 import sqlite3
 import json
 
+from rapidfuzz import fuzz
+
 DB_PATH = "rhythms.db"
 
 
@@ -33,6 +35,29 @@ def delete_rhythm_by_id(rhythm_id, db_path="rhythms.db"):
     conn.close()
     print(f"✅ Ritmus (id={rhythm_id}) törölve.")
 
+def find_rhythm_in_sequence(user_sequence, rhythm_sequence, threshold=70):
+    """
+    Megkeresi, hogy a rhythm_sequence mennyire illeszkedik a user_sequence valamely részére.
+    Visszaadja a legjobb egyezés pozícióját és pontszámát.
+    """
+    best_score = 0
+    best_index = -1
+    window_size = len(rhythm_sequence)
+
+    for i in range(len(user_sequence) - window_size + 1):
+        window = user_sequence[i:i+window_size]
+        # listát stringgé fűzzük, hogy fuzzy tudja hasonlítani
+        score = fuzz.ratio(" ".join(window), " ".join(rhythm_sequence))
+        
+        if score > best_score:
+            best_score = score
+            best_index = i
+
+    if best_score >= threshold:
+        return best_index, best_score
+    else:
+        return None, best_score
+
 def compare_rhythms(user_sequence, rhythms_db, threshold=0.7):
     """
     Összehasonlítja a felhasználó által játszott hangokat az adatbázis ritmusaival.
@@ -42,25 +67,21 @@ def compare_rhythms(user_sequence, rhythms_db, threshold=0.7):
     threshold: float - minimum egyezési arány
     """
     best_match = None
-    best_score = 0.0
+    best_score = 0
+    best_pos = None
 
     for rhythm_name, rhythm_sequence in rhythms_db.items():
-        # Rövidítjük a hosszabbat a rövidebbhez, hogy összehasonlítható legyen
-        length = min(len(user_sequence), len(rhythm_sequence))
-        if length == 0:
-            continue
-        
-        matches = sum(1 for i in range(length) if user_sequence[i] == rhythm_sequence[i])
-        score = matches / length  # egyezési arány
-
+        pos, score = find_rhythm_in_sequence(user_sequence, rhythm_sequence, threshold)
         if score > best_score:
-            best_score = score
             best_match = rhythm_name
+            best_score = score
+            best_pos = pos
 
-    if best_score >= threshold:
-        return f"Legjobban egyező ritmus: {best_match} ({best_score*100:.1f}%)"
+    if best_match:
+        return f"Felismert ritmus: {best_match} ({best_score:.1f}%), kezdődik a {best_pos}. indexnél"
     else:
-        return f"Nincs elég egyezés a ritmusok között. ({best_score*100:.1f}%)"
+        return f"Nincs megfelelő ritmus. (Legjobb találat: {best_score:.1f}%)"
+    
 
     # Példa használat:
     # user_sequence = ["kick", "hihat", "snare", "hihat", "kick", "hihat", "snare", "hihat"]

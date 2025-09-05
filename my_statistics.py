@@ -4,7 +4,7 @@ import librosa
 import numpy as np
 import os
 
-import test_recognition2
+import recognition
 import rhythm
 
 from collections import Counter
@@ -36,7 +36,7 @@ class My_Statistics:
                 self.main_window.result2_lbl.setText(f"Hangfájl hossza: {duration:.2f} mp")
                 self.main_window.has_data = True
 
-                results = test_recognition2.analyze_long_file(audio_path, "samples")
+                results = recognition.analyze_long_file(audio_path, "samples")
 
                 self.main_window.info_text.clear()
                 self.user_rhythm = []
@@ -46,8 +46,8 @@ class My_Statistics:
                     self.user_rhythm.append(label)
 
                 default_rhythms = rhythm.load_rhythms()
-                # test_sequence = ["kick", "snare", "snare", "kick", "snare", "snare"]
-                # rhythm.add_rhythm("my_new_groove2", test_sequence)
+                # test_sequence = ["kick", "snare", "snare", "snare", "kick", "snare"]
+                # rhythm.add_rhythm("my_new_groove", test_sequence)
                 result = rhythm.compare_rhythms(self.user_rhythm, default_rhythms)
                 self.main_window.result2_lbl.append(result)
 
@@ -66,7 +66,7 @@ class My_Statistics:
         if self.main_window.has_data:
             #  Betöltjük a hangfájlt
             audio_path = self.filename
-            results = test_recognition2.analyze_long_file(audio_path, "samples")
+            results = recognition.analyze_long_file(audio_path, "samples")
 
             #  Diagramok megjelenítése
             if self.main_window.timing_checkbox.isChecked():
