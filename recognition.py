@@ -5,7 +5,7 @@ from scipy.spatial.distance import cdist
 from librosa.sequence import dtw
 
 SAMPLE_RATE = 22050
-SEGMENT_DURATION = 0.1
+SEGMENT_DURATION = 0.11
 SAMPLE_FOLDER = "samples"
 
 def extract_mfcc(y, sr):
@@ -39,18 +39,6 @@ def load_samples(sample_root_folder):
     return samples
 
 def match_segment_to_samples(segment_mfcc, samples):
-    # best_label = None
-    # best_score = float('inf')
-    # for label, mfcc_list in samples.items():
-    #     for sample_mfcc in mfcc_list:
-    #         min_len = min(len(segment_mfcc), len(sample_mfcc))
-    #         dist = cdist(segment_mfcc[:min_len], sample_mfcc[:min_len], metric='euclidean')
-    #         score = np.mean(dist)
-    #         if score < best_score:
-    #             best_score = score
-    #             best_label = label
-    # return best_label, best_score
-
     best_label = None
     best_score = float('inf')
 

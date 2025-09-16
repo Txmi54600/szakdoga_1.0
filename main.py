@@ -333,7 +333,7 @@ if __name__ == "__main__":
     #stacked_widget.show()
 
     main_window.setFixedSize(1000, 790)
-    os.environ["QT_SCALE_FACTOR"] = "1.5"
+    os.environ["QT_SCALE_FACTOR"] = "1"
     main_window.show()
 
     sys.exit(app.exec_())
